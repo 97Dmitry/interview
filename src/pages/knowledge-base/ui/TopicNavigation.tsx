@@ -49,7 +49,7 @@ export const TopicNavigation = ({
       <span>Темы</span>
       <span>{items.length}</span>
     </div>
-    <ScrollArea className={styles.topicScroll} scrollbars="vertical" type="hover">
+    <ScrollArea className={styles.topicScroll} scrollbars="both" type="hover">
       <ul className={styles.topicList}>
         {items.map((topic) => {
           const Icon = topicIcons[topic.id];

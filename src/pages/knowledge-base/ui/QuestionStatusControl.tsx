@@ -31,8 +31,12 @@ export const QuestionStatusControl = ({
       size={compact ? '1' : '2'}
       value={status}
     >
-      <SegmentedControl.Item value="learning">Изучаю</SegmentedControl.Item>
-      <SegmentedControl.Item value="mastered">Изучено</SegmentedControl.Item>
+      <SegmentedControl.Item className={styles.learning} value="learning">
+        Изучаю
+      </SegmentedControl.Item>
+      <SegmentedControl.Item className={styles.mastered} value="mastered">
+        Изучено
+      </SegmentedControl.Item>
     </SegmentedControl.Root>
   );
 };

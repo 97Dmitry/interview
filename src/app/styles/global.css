@@ -3,6 +3,17 @@
   background: #f6f7fb;
   font-family: 'IBM Plex Sans Variable', sans-serif;
   font-synthesis: none;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  --color-ink: #172033;
+  --color-canvas: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-primary: #3157d5;
+  --color-learning: #c47a12;
+  --color-mastered: #138a5b;
+  --color-visualization: #6e56cf;
+  --color-line: #dce1eb;
+  --content-max: 1440px;
 }
 
 * {
@@ -13,11 +24,30 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  overflow-x: clip;
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 button,
 input {
   font: inherit;
+}
+
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+code,
+pre {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
 .error-fallback {
@@ -32,4 +62,15 @@ input {
   background: var(--red-a2);
   color: var(--red-11);
   text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

@@ -27,7 +27,12 @@
   border: 1px solid var(--gray-a5);
   border-radius: var(--radius-3);
   background: #141b2b;
-  box-shadow: var(--shadow-2);
+}
+
+.paragraph,
+.list,
+.note {
+  max-width: 80ch;
 }
 
 .codeBlock figcaption {
@@ -71,8 +76,8 @@
   display: grid;
   min-height: 10rem;
   place-items: center;
-  border: 1px dashed var(--accent-a7);
+  border: 1px dashed color-mix(in srgb, var(--color-visualization) 55%, transparent);
   border-radius: var(--radius-3);
-  background: var(--accent-a2);
+  background: color-mix(in srgb, var(--color-visualization) 6%, white);
   color: var(--gray-11);
 }

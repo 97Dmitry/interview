@@ -1,19 +1,6 @@
 .card {
   overflow: hidden;
-  border: 1px solid var(--gray-a5);
-  border-radius: 1rem;
-  background: var(--color-panel-solid);
-  box-shadow: 0 1px 2px rgb(23 32 51 / 4%);
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease;
-}
-
-.card:hover {
-  border-color: var(--gray-a7);
-  box-shadow: 0 10px 30px rgb(23 32 51 / 7%);
-  transform: translateY(-1px);
+  background: transparent;
 }
 
 .metaRow {
@@ -21,7 +8,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.25rem 0;
+  padding: 1.2rem 1.35rem 0;
 }
 
 .number {
@@ -29,8 +16,6 @@
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .status {
@@ -48,7 +33,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 1.5rem;
-  padding: 1rem 1.25rem 1.25rem;
+  padding: 1rem 1.35rem 1.3rem;
   border: 0;
   background: transparent;
   color: inherit;
@@ -57,7 +42,6 @@
 }
 
 .trigger:focus-visible {
-  outline: 2px solid var(--accent-8);
   outline-offset: -3px;
 }
 
@@ -67,7 +51,7 @@
 }
 
 .title {
-  color: var(--gray-12);
+  color: var(--color-ink);
   font-size: clamp(1.05rem, 2vw, 1.22rem);
   font-weight: 650;
   line-height: 1.35;
@@ -99,7 +83,7 @@
 
 .content {
   overflow: hidden;
-  border-top: 1px solid var(--gray-a4);
+  border-top: 1px solid var(--color-line);
   background: var(--gray-a2);
 }
 
@@ -112,7 +96,7 @@
 }
 
 .contentInner {
-  padding: 1.25rem;
+  padding: 1.35rem;
 }
 
 @keyframes slideDown {
@@ -139,10 +123,14 @@
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 620px) {
   .metaRow {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
+  }
+
+  .status {
+    width: 100%;
   }
 
   .trigger {
@@ -152,14 +140,5 @@
 
   .revealLabel {
     justify-self: end;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card,
-  .chevron,
-  .content[data-state] {
-    animation: none;
-    transition: none;
   }
 }

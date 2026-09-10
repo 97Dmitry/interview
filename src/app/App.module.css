@@ -1,6 +1,6 @@
 .shell {
   min-height: 100vh;
-  background: var(--gray-2);
+  background: var(--color-canvas);
 }
 
 .topBar {
@@ -14,8 +14,8 @@
   gap: 2rem;
   padding: 0.9rem clamp(1rem, 3vw, 2.5rem);
   border-bottom: 1px solid var(--gray-a5);
-  background: color-mix(in srgb, var(--gray-1) 88%, transparent);
-  backdrop-filter: blur(18px);
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  backdrop-filter: blur(12px);
 }
 
 .brand {
@@ -32,7 +32,6 @@
   border-radius: 0.75rem;
   background: var(--accent-9);
   color: white;
-  box-shadow: 0 8px 22px var(--accent-a5);
 }
 
 .eyebrow {
@@ -41,8 +40,7 @@
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.65rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .brand h1 {
@@ -70,7 +68,17 @@
   font-weight: 600;
 }
 
-@media (max-width: 620px) {
+@media (max-width: 860px) {
+  .topBar {
+    flex-wrap: wrap;
+  }
+
+  .overallProgress {
+    width: min(19rem, 46vw);
+  }
+}
+
+@media (max-width: 560px) {
   .topBar {
     position: static;
     align-items: flex-start;

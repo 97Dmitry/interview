@@ -78,7 +78,13 @@ const getAreaItems = (step: EventLoopStep, area: EventLoopArea): readonly string
   }
 };
 
-const areas = Object.keys(areaLabels) as EventLoopArea[];
+const areas = [
+  'call-stack',
+  'web-apis',
+  'microtasks',
+  'tasks',
+  'output',
+] as const satisfies readonly EventLoopArea[];
 const firstStep: EventLoopStep = eventLoopSteps[0];
 
 export const EventLoopVisualization = () => {
@@ -128,7 +134,7 @@ export const EventLoopVisualization = () => {
           nodesConnectable={false}
           nodesDraggable={false}
           nodesFocusable={false}
-          panOnDrag={false}
+          panOnDrag
           zoomOnDoubleClick={false}
           zoomOnScroll={false}
         >
