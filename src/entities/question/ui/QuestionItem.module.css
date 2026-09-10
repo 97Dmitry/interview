@@ -1,0 +1,144 @@
+.card {
+  overflow: hidden;
+  background: transparent;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem 1.35rem 0;
+}
+
+.number {
+  color: var(--gray-10);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.status {
+  flex: 0 0 auto;
+}
+
+.item,
+.header {
+  margin: 0;
+}
+
+.trigger {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 1.35rem 1.3rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  outline-offset: -3px;
+}
+
+.questionCopy {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.title {
+  color: var(--color-ink);
+  font-size: clamp(1.05rem, 2vw, 1.22rem);
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.summary {
+  max-width: 72ch;
+  color: var(--gray-11);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.revealLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--accent-11);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.chevron {
+  transition: transform 180ms ease;
+}
+
+.trigger[data-state='open'] .chevron {
+  transform: rotate(180deg);
+}
+
+.content {
+  overflow: hidden;
+  border-top: 1px solid var(--color-line);
+  background: var(--gray-a2);
+}
+
+.content[data-state='open'] {
+  animation: slideDown 180ms ease-out;
+}
+
+.content[data-state='closed'] {
+  animation: slideUp 160ms ease-in;
+}
+
+.contentInner {
+  padding: 1.35rem;
+}
+
+@keyframes slideDown {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .metaRow {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .status {
+    width: 100%;
+  }
+
+  .trigger {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+
+  .revealLabel {
+    justify-self: end;
+  }
+}

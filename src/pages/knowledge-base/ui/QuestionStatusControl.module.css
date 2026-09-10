@@ -1,0 +1,21 @@
+.control {
+  white-space: nowrap;
+}
+
+.control[data-compact='true'] {
+  font-size: 0.72rem;
+}
+
+.learning[data-state='on'] {
+  color: var(--color-learning);
+}
+
+.mastered[data-state='on'] {
+  color: var(--color-mastered);
+}
+
+@media (max-width: 620px) {
+  .control {
+    width: 100%;
+  }
+}

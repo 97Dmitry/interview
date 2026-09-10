@@ -4,7 +4,7 @@
 
 **Goal:** Создать локальную React-базу знаний из 50 вопросов с типобезопасным контентом, прогрессом `learning | mastered`, случайным повторением и интерактивной визуализацией event loop.
 
-**Architecture:** Приложение строится на актуальной FSD 2.1 без лишних слоёв: `app` собирает приложение, `pages/knowledge-base` владеет единственным экраном и review session, `features/question-status` переиспользует смену статуса, `entities/question` хранит модель, контент, progress store и представление ответа. Zustand сохраняет только progress slice, Zod проверяет данные из `localStorage`, а React Flow отображает фиксированную учебную схему.
+**Architecture:** Приложение строится на актуальной FSD 2.1 без лишних слоёв: `app` собирает приложение и глобальный progress shell, `pages/knowledge-base` владеет единственным экраном, контролом статуса и review session, `entities/question` хранит модель, контент, progress store и представление ответа. Отдельный `features` не создаётся для единственного page-consumer. Zustand сохраняет только progress slice, Zod проверяет данные из `localStorage`, а React Flow отображает фиксированную учебную схему.
 
 **Tech Stack:** React 19, Vite 8, TypeScript 7, Zustand, Zod 4, Radix UI, Lucide React, React Flow, es-toolkit, IBM Plex через Fontsource, Vitest, Testing Library, Oxlint, Oxfmt, Steiger.
 
@@ -58,13 +58,10 @@ src/
       ui/KnowledgeBasePage.module.css
       ui/TopicNavigation.tsx
       ui/QuestionList.tsx
-      ui/ReviewDialog.tsx
-  features/
-    question-status/
-      index.ts
       ui/QuestionStatusControl.tsx
       ui/QuestionStatusControl.test.tsx
       ui/QuestionStatusControl.module.css
+      ui/ReviewDialog.tsx
   entities/
     question/
       index.ts
@@ -176,7 +173,8 @@ npm install --save-dev typescript@7 vite@latest @vitejs/plugin-react@latest \
   @types/react@latest @types/react-dom@latest @types/node@latest \
   vitest@latest jsdom@latest @testing-library/react@latest \
   @testing-library/jest-dom@latest @testing-library/user-event@latest \
-  oxlint@latest oxfmt@latest @feature-sliced/steiger@latest
+  oxlint@latest oxlint-tsgolint@latest oxfmt@latest steiger@latest \
+  @feature-sliced/steiger-plugin@latest
 ```
 
 Сразу проверить отсутствие prerelease-версий, кроме случаев, когда официальный
@@ -985,8 +983,11 @@ export type QuestionId = (typeof topics)[number]["questions"][number]["id"];
 ```sh
 npm test -- --run src/entities/question/content
 npm run typecheck
-npm run fsd:check
 ```
+
+Первый `fsd:check` выполняется в Task 15 после подключения entity к
+странице. До этого Steiger корректно считает изолированный slice незначимым;
+не добавлять фиктивный consumer и не отключать правило.
 
 - [ ] **Step 6: Зафиксировать System Design и реестр**
 
@@ -1142,12 +1143,11 @@ git commit -m "feat: persist validated question progress"
 - Create: `src/entities/question/ui/QuestionItem.tsx`
 - Create: `src/entities/question/ui/QuestionItem.module.css`
 - Modify: `src/entities/question/index.ts`
-- Create: `src/features/question-status/ui/QuestionStatusControl.tsx`
-- Create: `src/features/question-status/ui/QuestionStatusControl.test.tsx`
-- Create: `src/features/question-status/ui/QuestionStatusControl.module.css`
-- Create: `src/features/question-status/index.ts`
+- Create: `src/pages/knowledge-base/ui/QuestionStatusControl.tsx`
+- Create: `src/pages/knowledge-base/ui/QuestionStatusControl.test.tsx`
+- Create: `src/pages/knowledge-base/ui/QuestionStatusControl.module.css`
 
-**Responsibility:** Показать типизированные answer blocks и вынести переиспользуемое изменение статуса в самостоятельную feature без обратного импорта из entity.
+**Responsibility:** Показать типизированные answer blocks и оставить изменение статуса в page slice, пока у сценария нет второго потребителя.
 
 **Public contract:** `AnswerContent({ blocks })`, `QuestionItem({ question, index, statusControl })`, `QuestionStatusControl({ questionId, compact? })`.
 
@@ -1188,7 +1188,7 @@ npm test -- --run src/entities/question/ui
 
 Accordion trigger должен содержать вопрос и состояние раскрытия, а slot
 `statusControl` размещается вне trigger, чтобы вложенные кнопки не создавали
-невалидную интерактивную разметку. Компонент entity не импортирует feature.
+невалидную интерактивную разметку. Компонент entity не импортирует page.
 
 - [ ] **Step 5: Написать падающий тест смены статуса**
 
@@ -1200,25 +1200,25 @@ expect(useProgressStore.getState().statuses["javascript-event-loop"]).toBe("mast
 
 Перед каждым тестом очищать singleton store и `localStorage`.
 
-- [ ] **Step 6: Реализовать feature через Radix Themes SegmentedControl**
+- [ ] **Step 6: Реализовать page-local control через Radix Themes SegmentedControl**
 
 Два видимых значения: «Изучаю» → `learning`, «Изучено» → `mastered`.
 Компонент получает текущий статус selector-ом Zustand и вызывает `setStatus`.
 `compact` меняет только presentation, но не поведение и accessible names.
 
-- [ ] **Step 7: Проверить entity, feature и границы**
+- [ ] **Step 7: Проверить entity, page и границы**
 
 ```sh
-npm test -- --run src/entities/question/ui src/features/question-status
+npm test -- --run src/entities/question/ui src/pages/knowledge-base/ui/QuestionStatusControl.test.tsx
 npm run typecheck
 npm run lint
 npm run fsd:check
 ```
 
-- [ ] **Step 8: Зафиксировать answer UI и status feature**
+- [ ] **Step 8: Зафиксировать answer UI и status control**
 
 ```sh
-git add src/entities/question src/features/question-status
+git add src/entities/question src/pages/knowledge-base
 git commit -m "feat: render answers and update question status"
 ```
 
@@ -1293,7 +1293,7 @@ npm test -- --run src/pages/knowledge-base/model/knowledge-base.test.ts
 `TopicNavigation` получает `topics`, `activeTopicId`, `onSelect` и progress
 callback; использует Radix ScrollArea. `QuestionList` получает уже
 отфильтрованный список и для каждого элемента передаёт в `QuestionItem`
-`<QuestionStatusControl questionId={question.id} />`. Пустой список показывает
+page-local `<QuestionStatusControl questionId={question.id} />`. Пустой список показывает
 `EmptyState` с конкретным советом сбросить поиск или фильтр.
 
 - [ ] **Step 6: Реализовать `KnowledgeBasePage`**
@@ -1391,7 +1391,7 @@ Dialog хранит `currentIndex` и `answerVisible`. При смене воп�
 
 После последнего вопроса показать итог session и кнопку закрытия. Escape и
 focus trapping предоставляет Radix. Status control в review не дублировать:
-использовать существующую feature там, где нужен прямой switch, а outcome
+использовать существующий page-local control там, где нужен прямой switch, а outcome
 buttons оставить page-specific workflow.
 
 - [ ] **Step 6: Создавать очередь только в обработчике запуска**
@@ -1582,7 +1582,7 @@ git commit -m "feat: visualize JavaScript event loop"
 - Modify: `src/entities/question/ui/AnswerContent.module.css`
 - Modify: `src/entities/question/ui/QuestionItem.module.css`
 - Modify: `src/entities/question/ui/event-loop/EventLoopVisualization.module.css`
-- Modify: `src/features/question-status/ui/QuestionStatusControl.module.css`
+- Modify: `src/pages/knowledge-base/ui/QuestionStatusControl.module.css`
 - Modify: `src/pages/knowledge-base/ui/KnowledgeBasePage.test.tsx`
 - Modify: `index.html`
 
@@ -1672,7 +1672,7 @@ meta description.
 - [ ] **Step 7: Проверить responsive и accessibility contracts**
 
 ```sh
-npm test -- --run src/pages/knowledge-base src/entities/question/ui src/features/question-status
+npm test -- --run src/pages/knowledge-base src/entities/question/ui
 npm run typecheck
 npm run lint
 npm run format:check
@@ -1692,7 +1692,7 @@ curl --fail --head http://127.0.0.1:5173/
 - [ ] **Step 8: Зафиксировать визуальный слой**
 
 ```sh
-git add index.html src/app/styles src/pages src/entities/question/ui src/features/question-status
+git add index.html src/app/styles src/pages src/entities/question/ui
 git commit -m "style: finish responsive knowledge base interface"
 ```
 
