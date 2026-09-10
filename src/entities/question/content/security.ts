@@ -181,7 +181,7 @@ export const securityTopic = defineTopic({
       answer: [
         {
           kind: 'paragraph',
-          text: 'OAuth — framework делегированной authorization, а OIDC добавляет поверх него identity и authentication semantics через ID Token и UserInfo. Для каждой authorization transaction клиент создаёт новые значения защиты: PKCE verifier с challenge `S256`, а в OIDC flow — nonce; публичные клиенты обязаны использовать PKCE, confidential clients также должны его применять.',
+          text: 'OAuth — framework делегированной authorization, а OIDC добавляет поверх него identity и authentication semantics через ID Token и UserInfo. Для каждой authorization transaction клиент создаёт новые значения защиты: PKCE verifier с challenge `S256`, а в OIDC flow — nonce; публичные клиенты обязаны использовать PKCE, а confidential clients его применение рекомендуется.',
         },
         {
           kind: 'list',

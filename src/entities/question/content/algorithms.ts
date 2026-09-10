@@ -34,7 +34,7 @@ export const algorithmsTopic = defineTopic({
       answer: [
         {
           kind: 'paragraph',
-          text: 'Array хранит элементы последовательно, даёт доступ по индексу за `O(1)` и обычно хорошо использует cache locality. Linked list переходит по ссылкам за `O(n)` и хранит дополнительные pointers, зато может вставить или удалить известный node за `O(1)` без сдвига хвоста.',
+          text: 'Array хранит элементы последовательно, даёт доступ по индексу за `O(1)` и обычно хорошо использует cache locality. Linked list переходит по ссылкам за `O(n)` и хранит дополнительные pointers. Вставка рядом с известной позицией может стоить `O(1)`; удаление требует `O(1)` у doubly linked list с известным node или у singly linked list с известным predecessor, иначе predecessor ищут за `O(n)`.',
         },
         {
           kind: 'list',
