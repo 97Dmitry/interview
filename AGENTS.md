@@ -2,7 +2,13 @@
 
 - Use stable TypeScript 7 with the strict options in `tsconfig.app.json`; do not introduce `any`, `@ts-ignore`, or `@typescript/native-preview`.
 - Follow current Feature-Sliced Design 2.1. Imports go down `app -> pages -> features -> entities -> shared`; consumers use slice `index.ts` files.
-- Keep the app client-only. Do not add a router, backend, auth, CMS, or cross-device synchronization without an approved design change.
+- Keep the app client-only. Do not add a backend, auth, CMS, or cross-device synchronization without an approved design change.
+- The URL owns the screen state: the topic is the path (`/$topicId`), the open question, the search query and the status filter are search params (`question`, `q`, `filter`). Routes are declared in code in `src/app/routes.tsx`; file-based routing and route codegen are deliberately not used.
+- Search params are validated by the Zod schema exported from `@/pages/knowledge-base`. Every field ends in `.catch(undefined)` so a broken URL degrades to defaults instead of an error boundary, and `undefined` doubles as "remove this param", which keeps a default-state URL clean.
+- Every search-param write goes through `navigate` with `replace: true` and `resetScroll: false`. Without `replace` the history fills with one entry per keystroke; without `resetScroll` the router pulls the page back to the top on every write.
+- The search query reaches the URL through `useQueryDraft`, which debounces the write. Its state guard is load-bearing: an external URL change overwrites the draft, the hook's own pending write does not.
+- `?question=` names the question opened last. Opening a card is local to that card, so several answers can stay open at once and the param is not a full mirror of the accordion state. A question that does not belong to the active topic is ignored, not redirected.
+- Path routing needs an SPA fallback on a static host. The project currently targets `npm run dev`, which already serves `index.html` for every path.
 - Write UI and learning content in Russian. Keep code identifiers in English.
 - Every topic contains exactly five questions. Answer content uses the closed `AnswerBlock` union.
 - Question status is only `learning | mastered`; missing persisted state means `learning`.
