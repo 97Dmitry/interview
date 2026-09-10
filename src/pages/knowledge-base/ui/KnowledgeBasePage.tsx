@@ -1,8 +1,14 @@
 import { Button, SegmentedControl, TextField } from '@radix-ui/themes';
-import { Search, Shuffle } from 'lucide-react';
+import { Check, Search, Shuffle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { getQuestionStatus, topics, useProgressStore, type TopicId } from '@/entities/question';
+import {
+  getQuestionStatus,
+  topics,
+  useProgressStore,
+  type QuestionId,
+  type TopicId,
+} from '@/entities/question';
 
 import {
   filterQuestions,
@@ -10,8 +16,10 @@ import {
   type CatalogTopic,
   type QuestionFilter,
 } from '../model/knowledge-base';
+import { createReviewQueue } from '../model/review-session';
 import styles from './KnowledgeBasePage.module.css';
 import { QuestionList } from './QuestionList';
+import { ReviewDialog } from './ReviewDialog';
 import { TopicNavigation } from './TopicNavigation';
 
 const defaultTopic: CatalogTopic = topics[0];
@@ -22,6 +30,7 @@ export const KnowledgeBasePage = () => {
   const [activeTopicId, setActiveTopicId] = useState<TopicId>(topics[0].id);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<QuestionFilter>('all');
+  const [reviewQueue, setReviewQueue] = useState<readonly QuestionId[] | null>(null);
   const statuses = useProgressStore((state) => state.statuses);
 
   const activeTopic = catalogTopics.find(({ id }) => id === activeTopicId) ?? defaultTopic;
@@ -60,10 +69,21 @@ export const KnowledgeBasePage = () => {
               <h2>{activeTopic.title}</h2>
               <p>{activeTopic.description}</p>
             </div>
-            <Button disabled size="3" variant="solid">
-              <Shuffle aria-hidden="true" size={17} />
-              Повторить {learningTotal}
-            </Button>
+            {learningTotal === 0 ? (
+              <span className={styles.allMastered}>
+                <Check aria-hidden="true" size={17} />
+                Все вопросы изучены
+              </span>
+            ) : (
+              <Button
+                onClick={() => setReviewQueue(createReviewQueue(statuses))}
+                size="3"
+                variant="solid"
+              >
+                <Shuffle aria-hidden="true" size={17} />
+                Повторить {learningTotal}
+              </Button>
+            )}
           </section>
 
           <section aria-label="Поиск и фильтры" className={styles.controls}>
@@ -108,6 +128,18 @@ export const KnowledgeBasePage = () => {
           <QuestionList filter={filter} query={query} questions={filteredQuestions} />
         </main>
       </div>
+
+      {reviewQueue !== null && (
+        <ReviewDialog
+          onOpenChange={(open) => {
+            if (!open) {
+              setReviewQueue(null);
+            }
+          }}
+          open
+          queue={reviewQueue}
+        />
+      )}
     </div>
   );
 };

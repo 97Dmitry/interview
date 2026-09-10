@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { useProgressStore } from '@/entities/question';
+import { questionIds, useProgressStore, type ProgressState } from '@/entities/question';
 
 import { KnowledgeBasePage } from './KnowledgeBasePage';
 
@@ -39,5 +39,29 @@ describe('KnowledgeBasePage', () => {
 
     expect(screen.getAllByRole('article')).toHaveLength(1);
     expect(useProgressStore.getState().statuses['javascript-event-loop']).toBe('mastered');
+  });
+
+  it('starts a review session from a snapshot of learning questions', async () => {
+    const user = userEvent.setup();
+    render(<KnowledgeBasePage />);
+
+    await user.click(screen.getByRole('button', { name: 'Повторить 50' }));
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('Вопрос 1 из 50')).toBeInTheDocument();
+  });
+
+  it('does not open an empty review when every question is mastered', () => {
+    const statuses: ProgressState['statuses'] = {};
+
+    for (const questionId of questionIds) {
+      statuses[questionId] = 'mastered';
+    }
+
+    useProgressStore.setState({ statuses });
+    render(<KnowledgeBasePage />);
+
+    expect(screen.getByText('Все вопросы изучены')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
