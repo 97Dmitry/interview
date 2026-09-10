@@ -4,3 +4,4 @@ dist/
 .vite/
 .vitest/
 coverage/
+.idea/
