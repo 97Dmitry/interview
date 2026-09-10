@@ -38,3 +38,8 @@ export const questionIds: ReadonlySet<QuestionId> = new Set(
 
 export const getQuestionById = (questionId: QuestionId): Question | undefined =>
   questionById.get(questionId);
+
+export const isTopicId = (value: string): value is TopicId => topics.some(({ id }) => id === value);
+
+export const isQuestionId = (value: string): value is QuestionId =>
+  questionIds.has(value as QuestionId);

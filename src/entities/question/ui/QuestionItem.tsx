@@ -6,20 +6,45 @@ import type { Question } from '../model/question';
 import { AnswerContent } from './AnswerContent';
 import styles from './QuestionItem.module.css';
 
+/**
+ * The card's DOM id: the page uses it to find the question a link points at and
+ * scroll to it.
+ */
+export const getQuestionElementId = (questionId: string): string => `question-${questionId}`;
+
 type QuestionItemProps = Readonly<{
   question: Question;
   index: number;
   statusControl: ReactNode;
+  highlighted?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }>;
 
-export const QuestionItem = ({ question, index, statusControl }: QuestionItemProps) => (
-  <article className={styles.card}>
+export const QuestionItem = ({
+  question,
+  index,
+  statusControl,
+  highlighted = false,
+  defaultOpen = false,
+  onOpenChange,
+}: QuestionItemProps) => (
+  <article
+    className={styles.card}
+    data-highlighted={highlighted || undefined}
+    id={getQuestionElementId(question.id)}
+  >
     <div className={styles.metaRow}>
       <span className={styles.number}>Вопрос {String(index).padStart(2, '0')}</span>
       <div className={styles.status}>{statusControl}</div>
     </div>
 
-    <Accordion.Root collapsible type="single">
+    <Accordion.Root
+      collapsible
+      defaultValue={defaultOpen ? question.id : ''}
+      onValueChange={(value) => onOpenChange?.(value === question.id)}
+      type="single"
+    >
       <Accordion.Item className={styles.item} value={question.id}>
         <Accordion.Header className={styles.header}>
           <Accordion.Trigger

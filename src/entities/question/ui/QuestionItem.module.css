@@ -3,6 +3,13 @@
   background: transparent;
 }
 
+/* The question a link points at. The marker is drawn inset so that highlighting
+   never shifts the neighbouring cards in the list. */
+.card[data-highlighted] {
+  background: var(--accent-a2);
+  box-shadow: inset 0.2rem 0 0 var(--accent-9);
+}
+
 .metaRow {
   display: flex;
   align-items: center;

@@ -1,16 +1,18 @@
 import {
   assertNever,
   getQuestionStatus,
+  questionStatuses,
   type AnswerBlock,
   type ProgressState,
   type Question,
   type QuestionId,
-  type QuestionStatus,
   type Topic,
   type TopicId,
 } from '@/entities/question';
 
-export type QuestionFilter = 'all' | QuestionStatus;
+export const questionFilters = ['all', ...questionStatuses] as const;
+
+export type QuestionFilter = (typeof questionFilters)[number];
 
 export type CatalogQuestion = Question & Readonly<{ id: QuestionId }>;
 

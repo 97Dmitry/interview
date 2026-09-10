@@ -1,4 +1,5 @@
 import { ScrollArea } from '@radix-ui/themes';
+import { Link } from '@tanstack/react-router';
 import {
   Atom,
   Boxes,
@@ -16,6 +17,7 @@ import {
 import type { TopicId } from '@/entities/question';
 
 import type { CatalogTopic } from '../model/knowledge-base';
+import { topicRoutePath } from '../model/search-params';
 import styles from './KnowledgeBasePage.module.css';
 
 const topicIcons: Record<TopicId, LucideIcon> = {
@@ -34,16 +36,10 @@ const topicIcons: Record<TopicId, LucideIcon> = {
 type TopicNavigationProps = Readonly<{
   items: readonly CatalogTopic[];
   activeTopicId: TopicId;
-  onSelect: (topicId: TopicId) => void;
   getProgress: (topic: CatalogTopic) => Readonly<{ mastered: number; total: number }>;
 }>;
 
-export const TopicNavigation = ({
-  items,
-  activeTopicId,
-  onSelect,
-  getProgress,
-}: TopicNavigationProps) => (
+export const TopicNavigation = ({ items, activeTopicId, getProgress }: TopicNavigationProps) => (
   <nav aria-label="Темы" className={styles.topicNavigation}>
     <div className={styles.navigationHeading}>
       <span>Темы</span>
@@ -54,15 +50,18 @@ export const TopicNavigation = ({
         {items.map((topic) => {
           const Icon = topicIcons[topic.id];
           const progress = getProgress(topic);
+          const active = activeTopicId === topic.id;
 
           return (
             <li key={topic.id}>
-              <button
-                aria-pressed={activeTopicId === topic.id}
+              {/* The topic lives in the path, so this is a real link: middle
+                  click, "open in new tab" and browser history all work. */}
+              <Link
+                aria-current={active ? 'page' : undefined}
                 className={styles.topicButton}
-                data-active={activeTopicId === topic.id || undefined}
-                onClick={() => onSelect(topic.id)}
-                type="button"
+                data-active={active || undefined}
+                params={{ topicId: topic.id }}
+                to={topicRoutePath}
               >
                 <span className={styles.topicIcon}>
                   <Icon aria-hidden="true" size={18} strokeWidth={1.7} />
@@ -73,7 +72,7 @@ export const TopicNavigation = ({
                     {progress.mastered}/{progress.total}
                   </span>
                 </span>
-              </button>
+              </Link>
             </li>
           );
         })}
