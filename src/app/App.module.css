@@ -45,15 +45,23 @@
 
 .brand h1 {
   margin: 0.1rem 0 0;
-  color: var(--gray-12);
+  color: var(--color-ink);
   font-size: 1.18rem;
   line-height: 1.15;
 }
 
 .overallProgress {
   display: grid;
-  width: min(22rem, 36vw);
+  min-width: 0;
+  flex: 1;
   gap: 0.45rem;
+}
+
+.headerTools {
+  display: flex;
+  width: min(24.75rem, 42vw);
+  align-items: center;
+  gap: 1rem;
 }
 
 .progressCopy {
@@ -64,7 +72,7 @@
 }
 
 .progressCopy strong {
-  color: var(--gray-12);
+  color: var(--color-ink);
   font-weight: 600;
 }
 
@@ -73,8 +81,8 @@
     flex-wrap: wrap;
   }
 
-  .overallProgress {
-    width: min(19rem, 46vw);
+  .headerTools {
+    width: min(21.75rem, 50vw);
   }
 }
 
@@ -86,7 +94,7 @@
     gap: 1rem;
   }
 
-  .overallProgress {
+  .headerTools {
     width: 100%;
   }
 }

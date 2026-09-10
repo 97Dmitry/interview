@@ -1,6 +1,8 @@
 import { create } from 'zustand';
-import type { PersistStorage } from 'zustand/middleware';
 import { persist } from 'zustand/middleware';
+
+import { createValidatedStorage, getBrowserStorage } from '@/shared/lib/storage';
+import type { StorageBackend } from '@/shared/lib/storage';
 
 import { questionIds } from '../content/topics';
 import type { QuestionId } from '../content/topics';
@@ -9,7 +11,7 @@ import type { QuestionStatus } from './question';
 
 export const progressStorageKey = 'interview-base:progress';
 
-export type ProgressStorageBackend = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+export type ProgressStorageBackend = StorageBackend;
 
 type QuestionStatuses = Partial<Record<QuestionId, QuestionStatus>>;
 
@@ -32,47 +34,18 @@ const isQuestionId = (value: string): value is QuestionId => questionIds.has(val
 const sanitizeStatuses = (statuses: Record<string, QuestionStatus>): QuestionStatuses =>
   Object.fromEntries(Object.entries(statuses).filter(([questionId]) => isQuestionId(questionId)));
 
-const createValidatedStorage = (
-  backend: ProgressStorageBackend,
-): PersistStorage<PersistedProgressState> => ({
-  getItem: (name) => {
-    try {
-      const rawValue = backend.getItem(name);
+const parseStoredProgress = (value: unknown) => {
+  const result = persistedProgressSchema.safeParse(value);
 
-      if (rawValue === null) {
-        return null;
-      }
+  if (!result.success) {
+    return null;
+  }
 
-      const parsedValue: unknown = JSON.parse(rawValue);
-      const result = persistedProgressSchema.safeParse(parsedValue);
-
-      if (!result.success) {
-        return null;
-      }
-
-      return {
-        state: { statuses: sanitizeStatuses(result.data.state.statuses) },
-        version: result.data.version,
-      };
-    } catch {
-      return null;
-    }
-  },
-  setItem: (name, value) => {
-    try {
-      backend.setItem(name, JSON.stringify(value));
-    } catch {
-      // Progress remains available in memory when browser storage is unavailable.
-    }
-  },
-  removeItem: (name) => {
-    try {
-      backend.removeItem(name);
-    } catch {
-      // Clearing the in-memory state is still sufficient for the current session.
-    }
-  },
-});
+  return {
+    state: { statuses: sanitizeStatuses(result.data.state.statuses) },
+    version: result.data.version,
+  };
+};
 
 export const createProgressStore = (backend: ProgressStorageBackend) =>
   create<ProgressState>()(
@@ -99,24 +72,10 @@ export const createProgressStore = (backend: ProgressStorageBackend) =>
       {
         name: progressStorageKey,
         version: progressStorageVersion,
-        storage: createValidatedStorage(backend),
+        storage: createValidatedStorage(backend, parseStoredProgress),
         partialize: ({ statuses }) => ({ statuses }),
       },
     ),
   );
-
-const unavailableStorage: ProgressStorageBackend = {
-  getItem: () => null,
-  setItem: () => undefined,
-  removeItem: () => undefined,
-};
-
-const getBrowserStorage = (): ProgressStorageBackend => {
-  try {
-    return typeof window === 'undefined' ? unavailableStorage : window.localStorage;
-  } catch {
-    return unavailableStorage;
-  }
-};
 
 export const useProgressStore = createProgressStore(getBrowserStorage());

@@ -23,7 +23,7 @@
 
 .stepHeader h4 {
   margin: 0;
-  color: var(--gray-12);
+  color: var(--color-ink);
   font-size: 1.05rem;
 }
 
@@ -38,6 +38,45 @@
 .canvas {
   height: 24rem;
   background: var(--gray-2);
+
+  /*
+   * Edges, arrowheads and the attribution are painted from React Flow's own
+   * --xy-* variables, which default to a fixed light palette. They are resolved
+   * here, outside the flow root, so they keep following the current appearance.
+   */
+  --xy-edge-stroke: var(--gray-a9);
+  --xy-attribution-background-color: var(--gray-a3);
+
+  /*
+   * A node has to read as lifted off the canvas, which means lighter than it in
+   * both appearances -- `--gray-1` is above `--gray-2` on the light scale but
+   * below it on the dark one. Resolved here so it inherits into the flow root as
+   * a plain colour, past the Radix scale shadowing described below.
+   */
+  --node-surface: var(--gray-1);
+}
+
+:root[data-theme='dark'] .canvas {
+  --node-surface: var(--gray-3);
+}
+
+/*
+ * React Flow stamps its color mode as a `light` / `dark` class on the flow root,
+ * and Radix Themes declares its whole color scale under `:root, .light,
+ * .light-theme`. That re-declaration shadows the surrounding <Theme> for
+ * everything rendered inside the canvas, so the diagram would stay light no
+ * matter which appearance is active. Re-inherit the tokens used below.
+ */
+.canvas :global(.react-flow) {
+  --gray-8: inherit;
+  --gray-a3: inherit;
+  --gray-a5: inherit;
+  --gray-a6: inherit;
+  --gray-a10: inherit;
+}
+
+.canvas :global(.react-flow__attribution a) {
+  color: var(--gray-a10);
 }
 
 .node {
@@ -46,8 +85,8 @@
   padding: 0.85rem;
   border: 1px solid var(--gray-a6);
   border-radius: 0.75rem;
-  background: var(--gray-1);
-  box-shadow: 0 5px 18px rgb(23 32 51 / 8%);
+  background: var(--node-surface);
+  box-shadow: 0 5px 18px var(--color-shadow);
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease,
@@ -67,7 +106,7 @@
   gap: 0.25rem;
   margin: 0.6rem 0 0;
   padding: 0;
-  color: var(--gray-12);
+  color: var(--color-ink);
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.7rem;
   line-height: 1.35;
@@ -91,11 +130,15 @@
   font-size: 0.7rem;
 }
 
+/*
+ * Anchors must keep their layout box for React Flow to measure edge endpoints,
+ * so they are made transparent rather than removed from flow.
+ */
 .handle {
   width: 0.4rem;
   height: 0.4rem;
-  border-color: var(--gray-1);
-  background: var(--gray-8);
+  border: 0;
+  opacity: 0;
 }
 
 .stepControls {
