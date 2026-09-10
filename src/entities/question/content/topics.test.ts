@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Question } from '../model/question';
 import { getQuestionById, topics } from './topics';
 
 const normalizeTitle = (title: string): string =>
@@ -12,7 +13,10 @@ const normalizeTitle = (title: string): string =>
 
 describe('question catalog', () => {
   it('contains fourteen topics, ten questions each and globally unique ids and titles', () => {
-    const questions = topics.flatMap(({ questions }) => questions);
+    const questions: Question[] = [];
+    for (const topic of topics) {
+      questions.push(...topic.questions);
+    }
     const normalizedTitles = questions.map(({ title }) => normalizeTitle(title));
 
     expect(topics).toHaveLength(14);
