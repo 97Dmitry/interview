@@ -98,3 +98,10 @@
     width: 100%;
   }
 }
+
+.notFound {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: clamp(2.5rem, 8vh, 5rem) clamp(1rem, 3vw, 2.5rem);
+}

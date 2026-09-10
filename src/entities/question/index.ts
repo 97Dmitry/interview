@@ -1,4 +1,4 @@
-export { getQuestionById, questionIds, topics } from './content/topics';
+export { getQuestionById, isTopicId, questionIds, topics } from './content/topics';
 export type { QuestionId, TopicId } from './content/topics';
 export {
   assertNever,
@@ -11,4 +11,4 @@ export type { AnswerBlock, CodeLanguage, Question, QuestionStatus, Topic } from 
 export { createProgressStore, getQuestionStatus, useProgressStore } from './model/progress-store';
 export type { ProgressState } from './model/progress-store';
 export { AnswerContent } from './ui/AnswerContent';
-export { QuestionItem } from './ui/QuestionItem';
+export { getQuestionElementId, QuestionItem } from './ui/QuestionItem';

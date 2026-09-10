@@ -4,9 +4,11 @@ import '@radix-ui/themes/styles.css';
 import '@xyflow/react/dist/style.css';
 import './styles/global.css';
 
+import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
+
+import { router } from './routes';
 
 const rootElement = document.querySelector<HTMLElement>('#root');
 
@@ -16,6 +18,6 @@ if (rootElement === null) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <RouterProvider router={router} />
   </StrictMode>,
 );

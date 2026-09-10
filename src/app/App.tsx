@@ -1,9 +1,9 @@
 import { IconButton, Progress, Theme } from '@radix-ui/themes';
+import { Outlet } from '@tanstack/react-router';
 import { BookOpenCheck, Monitor, Moon, Sun } from 'lucide-react';
 import { useLayoutEffect } from 'react';
 
 import { topics, useProgressStore } from '@/entities/question';
-import { KnowledgeBasePage } from '@/pages/knowledge-base';
 
 import styles from './App.module.css';
 import { selectAppearance, useThemeStore, type ThemePreference } from './model/theme';
@@ -91,7 +91,7 @@ export const App = () => {
           </div>
         </header>
 
-        <KnowledgeBasePage />
+        <Outlet />
       </div>
     </Theme>
   );

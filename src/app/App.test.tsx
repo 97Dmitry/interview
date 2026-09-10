@@ -1,11 +1,22 @@
+import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { useProgressStore } from '@/entities/question';
 
-import { App } from './App';
 import { useThemeStore } from './model/theme';
+import { routeTree } from './routes';
+
+const renderShell = async () => {
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: ['/backend'] }),
+    routeTree,
+  });
+
+  render(<RouterProvider router={router} />);
+  await screen.findByRole('heading', { name: 'База знаний' });
+};
 
 describe('App', () => {
   beforeEach(() => {
@@ -13,15 +24,15 @@ describe('App', () => {
     localStorage.clear();
   });
 
-  it('renders the knowledge base page', () => {
-    render(<App />);
+  it('renders the knowledge base page', async () => {
+    await renderShell();
 
     expect(screen.getByRole('heading', { name: 'База знаний' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Темы' })).toBeInTheDocument();
   });
 
-  it('shows the overall progress in the application shell', () => {
-    render(<App />);
+  it('shows the overall progress in the application shell', async () => {
+    await renderShell();
 
     act(() => {
       useProgressStore.getState().setStatus('javascript-event-loop', 'mastered');
@@ -39,7 +50,7 @@ describe('theme control', () => {
 
   it('cycles the appearance preference and applies it to the document', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    await renderShell();
 
     const control = () => screen.getByRole('button', { name: /^Тема:/ });
 

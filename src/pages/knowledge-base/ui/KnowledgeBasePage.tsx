@@ -1,26 +1,31 @@
 import { Button, SegmentedControl, TextField } from '@radix-ui/themes';
+import { getRouteApi } from '@tanstack/react-router';
 import { Check, Search, Shuffle } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
+  getQuestionElementId,
   getQuestionStatus,
   topics,
   useProgressStore,
   type QuestionId,
-  type TopicId,
 } from '@/entities/question';
 
 import {
   filterQuestions,
   getTopicProgress,
+  questionFilters,
   type CatalogTopic,
-  type QuestionFilter,
 } from '../model/knowledge-base';
 import { createReviewQueue } from '../model/review-session';
+import { topicRoutePath } from '../model/search-params';
+import { useQueryDraft } from '../model/use-query-draft';
 import styles from './KnowledgeBasePage.module.css';
 import { QuestionList } from './QuestionList';
 import { ReviewDialog } from './ReviewDialog';
 import { TopicNavigation } from './TopicNavigation';
+
+const routeApi = getRouteApi(topicRoutePath);
 
 const defaultTopic: CatalogTopic = topics[0];
 const catalogTopics: readonly CatalogTopic[] = topics;
@@ -39,13 +44,33 @@ const formatQuestionCount = (count: number): string => {
 };
 
 export const KnowledgeBasePage = () => {
-  const [activeTopicId, setActiveTopicId] = useState<TopicId>(topics[0].id);
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<QuestionFilter>('all');
+  const { topicId } = routeApi.useParams();
+  const search = routeApi.useSearch();
+  const navigate = routeApi.useNavigate();
   const [reviewQueue, setReviewQueue] = useState<readonly QuestionId[] | null>(null);
   const statuses = useProgressStore((state) => state.statuses);
+  const selectedByUserRef = useRef<string | null>(null);
 
-  const activeTopic = catalogTopics.find(({ id }) => id === activeTopicId) ?? defaultTopic;
+  const activeTopic = catalogTopics.find(({ id }) => id === topicId) ?? defaultTopic;
+  const filter = search.filter ?? 'all';
+
+  const [query, changeQuery] = useQueryDraft(search.q ?? '', (value) => {
+    // resetScroll: writing a param must not drag the page back to the top.
+    void navigate({
+      replace: true,
+      resetScroll: false,
+      search: (previous) => ({ ...previous, q: value === '' ? undefined : value }),
+    });
+  });
+
+  // A question from another topic or from a stale link is simply ignored.
+  const requestedQuestionId = search.question;
+  const openQuestionId =
+    requestedQuestionId !== undefined &&
+    activeTopic.questions.some(({ id }) => id === requestedQuestionId)
+      ? requestedQuestionId
+      : undefined;
+
   const filteredQuestions = useMemo(
     () => filterQuestions(activeTopic.questions, { query, filter, statuses }),
     [activeTopic, filter, query, statuses],
@@ -56,10 +81,51 @@ export const KnowledgeBasePage = () => {
   );
   const learningTotal = totalQuestions - masteredTotal;
 
-  const changeFilter = (nextFilter: string) => {
-    if (nextFilter === 'all' || nextFilter === 'learning' || nextFilter === 'mastered') {
-      setFilter(nextFilter);
+  // Scroll only to a question that came from a link or from history: the page
+  // must not jump to a card the reader just opened themselves.
+  useEffect(() => {
+    if (openQuestionId === undefined || selectedByUserRef.current === openQuestionId) {
+      return;
     }
+
+    const element = document.getElementById(getQuestionElementId(openQuestionId));
+
+    element?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  }, [openQuestionId]);
+
+  const changeFilter = (nextFilter: string) => {
+    const parsedFilter = questionFilters.find((value) => value === nextFilter);
+
+    if (parsedFilter === undefined) {
+      return;
+    }
+
+    void navigate({
+      replace: true,
+      resetScroll: false,
+      search: (previous) => ({
+        ...previous,
+        filter: parsedFilter === 'all' ? undefined : parsedFilter,
+      }),
+    });
+  };
+
+  // The URL points at the question opened last; the other cards stay open,
+  // because that state belongs to the card itself.
+  const changeOpenQuestion = (questionId: QuestionId, open: boolean) => {
+    selectedByUserRef.current = open ? questionId : null;
+
+    void navigate({
+      replace: true,
+      resetScroll: false,
+      search: (previous) => {
+        if (open) {
+          return { ...previous, question: questionId };
+        }
+
+        return previous.question === questionId ? { ...previous, question: undefined } : previous;
+      },
+    });
   };
 
   return (
@@ -67,10 +133,9 @@ export const KnowledgeBasePage = () => {
       <div className={styles.workspace}>
         <aside className={styles.sidebar}>
           <TopicNavigation
-            activeTopicId={activeTopicId}
+            activeTopicId={activeTopic.id}
             getProgress={(topic) => getTopicProgress(topic, statuses)}
             items={catalogTopics}
-            onSelect={setActiveTopicId}
           />
         </aside>
 
@@ -102,7 +167,7 @@ export const KnowledgeBasePage = () => {
             <TextField.Root
               aria-label="Поиск по вопросам"
               className={styles.search}
-              onChange={(event) => setQuery(event.currentTarget.value)}
+              onChange={(event) => changeQuery(event.currentTarget.value)}
               placeholder="Поиск по вопросу или ответу…"
               size="3"
               type="search"
@@ -137,7 +202,13 @@ export const KnowledgeBasePage = () => {
             </span>
           </div>
 
-          <QuestionList filter={filter} query={query} questions={filteredQuestions} />
+          <QuestionList
+            filter={filter}
+            onOpenQuestionChange={changeOpenQuestion}
+            openQuestionId={openQuestionId}
+            query={query}
+            questions={filteredQuestions}
+          />
         </main>
       </div>
 
