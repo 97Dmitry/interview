@@ -986,8 +986,11 @@ export type QuestionId = (typeof topics)[number]["questions"][number]["id"];
 ```sh
 npm test -- --run src/entities/question/content
 npm run typecheck
-npm run fsd:check
 ```
+
+Первый `fsd:check` выполняется в Task 15 после подключения entity и feature к
+странице. До этого Steiger корректно считает изолированный slice незначимым;
+не добавлять фиктивный consumer и не отключать правило.
 
 - [ ] **Step 6: Зафиксировать System Design и реестр**
 
