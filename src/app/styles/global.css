@@ -1,0 +1,21 @@
+:root {
+  color: #172033;
+  background: #f6f7fb;
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}

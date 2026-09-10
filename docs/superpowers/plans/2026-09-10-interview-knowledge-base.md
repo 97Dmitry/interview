@@ -176,7 +176,8 @@ npm install --save-dev typescript@7 vite@latest @vitejs/plugin-react@latest \
   @types/react@latest @types/react-dom@latest @types/node@latest \
   vitest@latest jsdom@latest @testing-library/react@latest \
   @testing-library/jest-dom@latest @testing-library/user-event@latest \
-  oxlint@latest oxfmt@latest @feature-sliced/steiger@latest
+  oxlint@latest oxlint-tsgolint@latest oxfmt@latest steiger@latest \
+  @feature-sliced/steiger-plugin@latest
 ```
 
 Сразу проверить отсутствие prerelease-версий, кроме случаев, когда официальный
