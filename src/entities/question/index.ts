@@ -8,3 +8,5 @@ export {
   questionStatuses,
 } from './model/question';
 export type { AnswerBlock, CodeLanguage, Question, QuestionStatus, Topic } from './model/question';
+export { createProgressStore, getQuestionStatus, useProgressStore } from './model/progress-store';
+export type { ProgressState } from './model/progress-store';
