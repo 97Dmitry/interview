@@ -7,7 +7,7 @@ export const securityTopic = defineTopic({
   questions: [
     {
       id: 'security-authentication-authorization',
-      title: 'Чем authentication отличается от authorization?',
+      title: 'Как разделять authentication и authorization в приложении?',
       summary:
         'Разделите подтверждение личности и проверку прав, а затем объясните принцип deny by default.',
       answer: [

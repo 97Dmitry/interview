@@ -2,16 +2,20 @@ import { ScrollArea } from '@radix-ui/themes';
 import { Link } from '@tanstack/react-router';
 import {
   Atom,
+  Binary,
   Boxes,
   Braces,
   CodeXml,
   Database,
   FileType2,
+  FlaskConical,
   Globe2,
   Hexagon,
   Layers3,
   Server,
+  ShieldCheck,
   type LucideIcon,
+  Workflow,
 } from 'lucide-react';
 
 import type { TopicId } from '@/entities/question';
@@ -31,6 +35,10 @@ const topicIcons: Record<TopicId, LucideIcon> = {
   nosql: Layers3,
   'http-networking': Globe2,
   'system-design': Boxes,
+  nestjs: Workflow,
+  testing: FlaskConical,
+  security: ShieldCheck,
+  algorithms: Binary,
 };
 
 type TopicNavigationProps = Readonly<{
