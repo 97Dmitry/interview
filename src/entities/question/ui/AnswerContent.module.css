@@ -64,6 +64,10 @@
 }
 
 .visualization {
+  width: 100%;
+}
+
+.loading {
   display: grid;
   min-height: 10rem;
   place-items: center;

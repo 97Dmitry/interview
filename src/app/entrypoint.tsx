@@ -1,6 +1,7 @@
 import '@fontsource-variable/ibm-plex-sans';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@radix-ui/themes/styles.css';
+import '@xyflow/react/dist/style.css';
 import './styles/global.css';
 
 import { StrictMode } from 'react';

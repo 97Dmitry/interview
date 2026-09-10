@@ -22,13 +22,12 @@ describe('AnswerContent', () => {
     expect(screen.getByRole('note')).toHaveTextContent('Проверяйте границы.');
   });
 
-  it('reserves an explicitly named slot for the event loop visualization', () => {
+  it('loads the event loop visualization into an explicitly named slot', async () => {
     const { container } = render(
       <AnswerContent blocks={[{ kind: 'visualization', visualization: 'event-loop' }]} />,
     );
 
-    expect(container.querySelector('[data-visualization="event-loop"]')).toHaveTextContent(
-      'Интерактивная схема загружается…',
-    );
+    expect(container.querySelector('[data-visualization="event-loop"]')).toBeInTheDocument();
+    expect(await screen.findByText('Шаг 1 из 9')).toBeInTheDocument();
   });
 });

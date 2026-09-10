@@ -1,8 +1,17 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
+
+import { ErrorFallback } from '@/shared/ui';
 
 import { assertNever } from '../model/question';
 import type { AnswerBlock, CodeLanguage } from '../model/question';
 import styles from './AnswerContent.module.css';
+
+const EventLoopVisualization = lazy(() =>
+  import('./event-loop/EventLoopVisualization').then(({ EventLoopVisualization }) => ({
+    default: EventLoopVisualization,
+  })),
+);
 
 const languageLabels: Record<CodeLanguage, string> = {
   javascript: 'JavaScript',
@@ -43,7 +52,11 @@ const renderBlock = (block: AnswerBlock): ReactNode => {
     case 'visualization':
       return (
         <div className={styles.visualization} data-visualization={block.visualization}>
-          Интерактивная схема загружается…
+          <ErrorBoundary FallbackComponent={ErrorFallback}>
+            <Suspense fallback={<div className={styles.loading}>Схема загружается…</div>}>
+              <EventLoopVisualization />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       );
     default:
