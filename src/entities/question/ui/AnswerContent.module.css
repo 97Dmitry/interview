@@ -78,6 +78,6 @@
   place-items: center;
   border: 1px dashed color-mix(in srgb, var(--color-visualization) 55%, transparent);
   border-radius: var(--radius-3);
-  background: color-mix(in srgb, var(--color-visualization) 6%, white);
+  background: color-mix(in srgb, var(--color-visualization) 6%, var(--color-surface));
   color: var(--gray-11);
 }

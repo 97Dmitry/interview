@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   color: #172033;
   background: #f6f7fb;
   font-family: 'IBM Plex Sans Variable', sans-serif;
@@ -13,7 +14,23 @@
   --color-mastered: #138a5b;
   --color-visualization: #6e56cf;
   --color-line: #dce1eb;
+  --color-shadow: rgb(23 32 51 / 8%);
   --content-max: 1440px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  color: #e8edf7;
+  background: #111725;
+  --color-ink: #e8edf7;
+  --color-canvas: #111725;
+  --color-surface: #192131;
+  --color-primary: #7c9cff;
+  --color-learning: #f0ae51;
+  --color-mastered: #44c58a;
+  --color-visualization: #aa99ec;
+  --color-line: #303a50;
+  --color-shadow: rgb(0 0 0 / 28%);
 }
 
 * {

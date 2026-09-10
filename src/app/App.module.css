@@ -52,8 +52,16 @@
 
 .overallProgress {
   display: grid;
-  width: min(22rem, 36vw);
+  min-width: 0;
+  flex: 1;
   gap: 0.45rem;
+}
+
+.headerTools {
+  display: flex;
+  width: min(24.75rem, 42vw);
+  align-items: center;
+  gap: 1rem;
 }
 
 .progressCopy {
@@ -73,8 +81,8 @@
     flex-wrap: wrap;
   }
 
-  .overallProgress {
-    width: min(19rem, 46vw);
+  .headerTools {
+    width: min(21.75rem, 50vw);
   }
 }
 
@@ -86,7 +94,7 @@
     gap: 1rem;
   }
 
-  .overallProgress {
+  .headerTools {
     width: 100%;
   }
 }
