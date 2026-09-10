@@ -1,7 +1,7 @@
 .answer {
   display: grid;
   gap: 1rem;
-  color: var(--gray-12);
+  color: var(--color-ink);
   line-height: 1.7;
 }
 
@@ -26,7 +26,7 @@
   overflow: hidden;
   border: 1px solid var(--gray-a5);
   border-radius: var(--radius-3);
-  background: #141b2b;
+  background: var(--color-code-surface);
 }
 
 .paragraph,
@@ -38,7 +38,7 @@
 .codeBlock figcaption {
   padding: 0.45rem 0.85rem;
   border-bottom: 1px solid rgb(255 255 255 / 10%);
-  color: #9baaca;
+  color: var(--color-code-meta);
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
@@ -49,7 +49,7 @@
   overflow-x: auto;
   margin: 0;
   padding: 1rem;
-  color: #f2f5fb;
+  color: var(--color-code-ink);
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.86rem;
   line-height: 1.65;

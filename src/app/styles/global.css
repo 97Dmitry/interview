@@ -15,14 +15,27 @@
   --color-visualization: #6e56cf;
   --color-line: #dce1eb;
   --color-shadow: rgb(23 32 51 / 8%);
+
+  /*
+   * The code panel stays a dark surface in both appearances, so its ink is tuned
+   * against that panel rather than against the page.
+   */
+  --color-code-surface: #141b2b;
+  --color-code-ink: #dfe4ee;
+  --color-code-meta: #9baaca;
   --content-max: 1440px;
 }
 
+/*
+ * Dark appearance deliberately stops short of white text. Near-white on a dark
+ * ground (the previous #e8edf7 measured 15.3:1) haloes and tires the eye on long
+ * answers; reading colours here sit around 12:1, well above the 7:1 AAA floor.
+ */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  color: #e8edf7;
+  color: #ccd3e0;
   background: #111725;
-  --color-ink: #e8edf7;
+  --color-ink: #ccd3e0;
   --color-canvas: #111725;
   --color-surface: #192131;
   --color-primary: #7c9cff;
@@ -30,7 +43,10 @@
   --color-mastered: #44c58a;
   --color-visualization: #aa99ec;
   --color-line: #303a50;
-  --color-shadow: rgb(0 0 0 / 28%);
+
+  /* Shadows read weakly on a dark ground, so surfaces also lift by lightness. */
+  --color-shadow: rgb(0 0 0 / 45%);
+  --color-code-surface: #1e2839;
 }
 
 * {

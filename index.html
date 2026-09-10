@@ -8,6 +8,47 @@
       content="Локальная база знаний для подготовки к техническим собеседованиям"
     />
     <title>Interview Base — подготовка к собеседованиям</title>
+    <!--
+      Picks the appearance before the first paint, otherwise the light canvas is
+      painted for as long as the bundle takes to mount and a dark-theme visitor
+      sees a full-viewport flash. Mirrors src/app/model/theme.ts: same storage
+      key, same shape, same fall back to the system appearance. Keep them in sync.
+
+      Only an explicit `light` or `dark` preference is honoured here; anything
+      else, `system` included, resolves through the media query like the store.
+    -->
+    <script>
+      (() => {
+        const setTheme = (theme) => {
+          document.documentElement.dataset.theme = theme;
+        };
+
+        const getStoredTheme = () => {
+          try {
+            const rawValue = localStorage.getItem('interview-base:theme');
+
+            if (rawValue === null) {
+              return null;
+            }
+
+            const theme = JSON.parse(rawValue)?.state?.theme;
+
+            return theme === 'light' || theme === 'dark' ? theme : null;
+          } catch {
+            return null;
+          }
+        };
+
+        try {
+          setTheme(
+            getStoredTheme() ??
+              (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+          );
+        } catch {
+          setTheme('light');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

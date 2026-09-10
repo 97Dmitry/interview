@@ -1,30 +1,50 @@
 import { IconButton, Progress, Theme } from '@radix-ui/themes';
-import { BookOpenCheck, Moon, Sun } from 'lucide-react';
+import { BookOpenCheck, Monitor, Moon, Sun } from 'lucide-react';
 import { useLayoutEffect } from 'react';
 
 import { topics, useProgressStore } from '@/entities/question';
 import { KnowledgeBasePage } from '@/pages/knowledge-base';
 
 import styles from './App.module.css';
-import { useThemeStore } from './model/theme';
+import { selectAppearance, useThemeStore, type ThemePreference } from './model/theme';
 
 const totalQuestions = topics.reduce((total, topic) => total + topic.questions.length, 0);
 
+const themeIcons: Record<ThemePreference, typeof Sun> = {
+  light: Sun,
+  dark: Moon,
+  system: Monitor,
+};
+
+const themeLabels: Record<ThemePreference, string> = {
+  light: 'светлая',
+  dark: 'тёмная',
+  system: 'системная',
+};
+
+const nextThemeLabels: Record<ThemePreference, string> = {
+  light: 'тёмную',
+  dark: 'системную',
+  system: 'светлую',
+};
+
 export const App = () => {
   const statuses = useProgressStore((state) => state.statuses);
-  const theme = useThemeStore((state) => state.theme);
-  const toggleTheme = useThemeStore((state) => state.toggleTheme);
+  const themePreference = useThemeStore((state) => state.theme);
+  const appearance = useThemeStore(selectAppearance);
+  const cycleTheme = useThemeStore((state) => state.cycleTheme);
   const masteredTotal = Object.values(statuses).filter((status) => status === 'mastered').length;
-  const nextThemeLabel = theme === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему';
+  const ThemeIcon = themeIcons[themePreference];
+  const themeLabel = `Тема: ${themeLabels[themePreference]}. Переключить на ${nextThemeLabels[themePreference]}`;
 
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    document.documentElement.dataset.theme = appearance;
+  }, [appearance]);
 
   return (
     <Theme
       accentColor="blue"
-      appearance={theme}
+      appearance={appearance}
       grayColor="slate"
       panelBackground="solid"
       radius="large"
@@ -58,19 +78,15 @@ export const App = () => {
             </div>
 
             <IconButton
-              aria-label={nextThemeLabel}
+              aria-label={themeLabel}
               color="gray"
-              onClick={toggleTheme}
+              onClick={cycleTheme}
               radius="full"
               size="2"
-              title={nextThemeLabel}
+              title={themeLabel}
               variant="soft"
             >
-              {theme === 'light' ? (
-                <Moon aria-hidden="true" size={17} />
-              ) : (
-                <Sun aria-hidden="true" size={17} />
-              )}
+              <ThemeIcon aria-hidden="true" size={17} />
             </IconButton>
           </div>
         </header>
