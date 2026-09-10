@@ -1,14 +1,18 @@
 import { flattenQuestions } from '../model/question';
 import type { Question, Topic } from '../model/question';
 import { backendTopic } from './backend';
+import { algorithmsTopic } from './algorithms';
 import { frontendTopic } from './frontend';
 import { httpNetworkingTopic } from './http-networking';
 import { javascriptTopic } from './javascript';
+import { nestjsTopic } from './nestjs';
 import { nodejsTopic } from './nodejs';
 import { nosqlTopic } from './nosql';
 import { reactTopic } from './react';
+import { securityTopic } from './security';
 import { sqlTopic } from './sql';
 import { systemDesignTopic } from './system-design';
+import { testingTopic } from './testing';
 import { typescriptTopic } from './typescript';
 
 export const topics = [
@@ -22,6 +26,10 @@ export const topics = [
   nosqlTopic,
   httpNetworkingTopic,
   systemDesignTopic,
+  nestjsTopic,
+  testingTopic,
+  securityTopic,
+  algorithmsTopic,
 ] as const satisfies readonly Topic[];
 
 export type TopicId = (typeof topics)[number]['id'];
