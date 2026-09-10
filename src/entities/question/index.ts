@@ -10,3 +10,5 @@ export {
 export type { AnswerBlock, CodeLanguage, Question, QuestionStatus, Topic } from './model/question';
 export { createProgressStore, getQuestionStatus, useProgressStore } from './model/progress-store';
 export type { ProgressState } from './model/progress-store';
+export { AnswerContent } from './ui/AnswerContent';
+export { QuestionItem } from './ui/QuestionItem';

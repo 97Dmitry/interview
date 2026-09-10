@@ -1,0 +1,74 @@
+.answer {
+  display: grid;
+  gap: 1rem;
+  color: var(--gray-12);
+  line-height: 1.7;
+}
+
+.block,
+.paragraph,
+.list,
+.codeBlock {
+  margin: 0;
+}
+
+.list {
+  display: grid;
+  gap: 0.55rem;
+  padding-inline-start: 1.35rem;
+}
+
+.list li::marker {
+  color: var(--accent-9);
+}
+
+.codeBlock {
+  overflow: hidden;
+  border: 1px solid var(--gray-a5);
+  border-radius: var(--radius-3);
+  background: #141b2b;
+  box-shadow: var(--shadow-2);
+}
+
+.codeBlock figcaption {
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  color: #9baaca;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.codeBlock pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 1rem;
+  color: #f2f5fb;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.note {
+  padding: 0.85rem 1rem;
+  border-inline-start: 3px solid var(--accent-9);
+  border-radius: 0 var(--radius-2) var(--radius-2) 0;
+  background: var(--accent-a3);
+}
+
+.note[data-tone='warning'] {
+  border-inline-start-color: var(--amber-9);
+  background: var(--amber-a3);
+}
+
+.visualization {
+  display: grid;
+  min-height: 10rem;
+  place-items: center;
+  border: 1px dashed var(--accent-a7);
+  border-radius: var(--radius-3);
+  background: var(--accent-a2);
+  color: var(--gray-11);
+}

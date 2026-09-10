@@ -1,0 +1,7 @@
+.control {
+  white-space: nowrap;
+}
+
+.control[data-compact='true'] {
+  font-size: 0.72rem;
+}
