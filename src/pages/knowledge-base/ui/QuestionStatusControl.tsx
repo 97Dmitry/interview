@@ -1,6 +1,11 @@
 import { SegmentedControl } from '@radix-ui/themes';
 
-import { getQuestionStatus, useProgressStore, type QuestionId } from '@/entities/question';
+import {
+  getQuestionById,
+  getQuestionStatus,
+  useProgressStore,
+  type QuestionId,
+} from '@/entities/question';
 
 import styles from './QuestionStatusControl.module.css';
 
@@ -15,6 +20,7 @@ export const QuestionStatusControl = ({
 }: QuestionStatusControlProps) => {
   const status = useProgressStore((state) => getQuestionStatus(state.statuses, questionId));
   const setStatus = useProgressStore((state) => state.setStatus);
+  const questionTitle = getQuestionById(questionId)?.title ?? questionId;
 
   const changeStatus = (nextStatus: string) => {
     if (nextStatus === 'learning' || nextStatus === 'mastered') {
@@ -24,7 +30,7 @@ export const QuestionStatusControl = ({
 
   return (
     <SegmentedControl.Root
-      aria-label="Статус вопроса"
+      aria-label={`Статус вопроса: ${questionTitle}`}
       className={styles.control}
       data-compact={compact || undefined}
       onValueChange={changeStatus}

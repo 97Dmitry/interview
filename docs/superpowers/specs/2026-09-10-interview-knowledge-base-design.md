@@ -138,9 +138,7 @@ persist-конфигурации резервирует явную точку д
 src/
   app/                       # entrypoint, providers, global styles
   pages/
-    knowledge-base/          # каталог, поиск, фильтры, review session
-  features/
-    question-status/         # переиспользуемая смена learning/mastered
+    knowledge-base/          # каталог, статусы, фильтры, review session
   entities/
     question/                # модель, контент, progress store, answer UI
   shared/
@@ -149,9 +147,11 @@ src/
 ```
 
 Слои импортируют только нижележащие слои. Внешний код обращается к slice через
-его `index.ts`. `widgets` не создаётся: в первой версии нет большого блока,
-который реально переиспользуется между страницами. Режим повторения остаётся
-в `pages/knowledge-base`, поскольку используется только на этой странице.
+его `index.ts`. `features` и `widgets` не создаются: в одностраничной версии у
+контрола статуса и режима повторения ровно один потребитель, поэтому отдельные
+slices не дают переиспользования и нарушают проверку `insignificant-slice` в
+Steiger. Оба сценария остаются в `pages/knowledge-base`; доменная модель и
+хранилище статусов принадлежат `entities/question`.
 
 ## 7. Технологический стек
 

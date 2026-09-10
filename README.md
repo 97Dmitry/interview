@@ -6,7 +6,7 @@
 
 ## Запуск
 
-Нужен Node.js `^20.19.0` или `>=22.12.0` — это runtime requirement Vite 8.
+Нужен Node.js `^22.22.2`, `^24.15.0` или `>=26.0.0`. Это пересечение runtime requirements Vite 8 и используемой версии jsdom; тот же диапазон зафиксирован в `package.json#engines`.
 
 ```bash
 npm install

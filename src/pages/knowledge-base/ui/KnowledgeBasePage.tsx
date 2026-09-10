@@ -26,6 +26,18 @@ const defaultTopic: CatalogTopic = topics[0];
 const catalogTopics: readonly CatalogTopic[] = topics;
 const totalQuestions = catalogTopics.reduce((total, topic) => total + topic.questions.length, 0);
 
+const formatQuestionCount = (count: number): string => {
+  if (count === 1) {
+    return '1 вопрос';
+  }
+
+  if (count >= 2 && count <= 4) {
+    return `${count} вопроса`;
+  }
+
+  return `${count} вопросов`;
+};
+
 export const KnowledgeBasePage = () => {
   const [activeTopicId, setActiveTopicId] = useState<TopicId>(topics[0].id);
   const [query, setQuery] = useState('');
@@ -114,7 +126,7 @@ export const KnowledgeBasePage = () => {
           </section>
 
           <div className={styles.resultsMeta}>
-            <span>{filteredQuestions.length} вопросов</span>
+            <span>{formatQuestionCount(filteredQuestions.length)}</span>
             <span>
               {
                 activeTopic.questions.filter(

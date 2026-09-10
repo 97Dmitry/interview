@@ -33,7 +33,7 @@ describe('KnowledgeBasePage', () => {
     expect(screen.getByText('Ничего не найдено')).toBeInTheDocument();
 
     await user.click(within(filterControl).getByRole('radio', { name: 'Все' }));
-    const statusControl = screen.getByRole('radiogroup', { name: 'Статус вопроса' });
+    const statusControl = screen.getByRole('radiogroup', { name: /^Статус вопроса:/ });
     await user.click(within(statusControl).getByRole('radio', { name: 'Изучено' }));
     await user.click(within(filterControl).getByRole('radio', { name: 'Изучено' }));
 

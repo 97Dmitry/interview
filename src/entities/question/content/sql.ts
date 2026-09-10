@@ -23,7 +23,7 @@ export const sqlTopic = defineTopic({
         {
           kind: 'note',
           tone: 'warning',
-          text: 'Условие `o.status = paid` в WHERE отфильтровало бы строки с NULL и фактически превратило этот LEFT JOIN в INNER для данного предиката.',
+          text: "Условие `o.status = 'paid'` в WHERE отфильтровало бы строки с NULL и фактически превратило этот LEFT JOIN в INNER для данного предиката.",
         },
       ],
     },
