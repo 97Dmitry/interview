@@ -91,7 +91,7 @@ export const nestjsTopic = defineTopic({
           items: [
             'Validation должна происходить до передачи input в use case, потому что HTTP body, params и query недоверенны.',
             '`transform` может привести plain input к ожидаемому transport type, а built-in pipes вроде `ParseIntPipe` проверяют конкретное преобразование.',
-            '`whitelist` убирает поля вне DTO; при необходимости лишние поля лучше отклонять настройкой строгой validation.',
+            '`whitelist` удаляет свойства без validation-декораторов, даже если поле объявлено в DTO; `forbidNonWhitelisted: true` вместо удаления отклоняет такой input.',
             'Pipe не должен загружать aggregate и принимать бизнес-решение: это смешивает transport validation с domain invariant.',
           ],
         },
@@ -114,7 +114,7 @@ export const nestjsTopic = defineTopic({
             '`Reflector` читает metadata, например список ролей, не заставляя controller вручную вызывать policy service.',
             'Отсутствующая или неверная identity обычно означает authentication failure, а недостаточные права — authorization failure.',
             'Guard оркестрирует решение о доступе; сложное правило доступа лучше держать в отдельном policy provider и тестировать независимо.',
-            'Middleware может подготовить данные раньше, но именно guard умеет остановить вызов handler в контексте Nest route.',
+            '`CanActivate` и `ExecutionContext` дают guard route-aware contract решения о допуске; middleware тоже может завершить response, а interceptor — не вызвать `next.handle()`.',
           ],
         },
       ],
