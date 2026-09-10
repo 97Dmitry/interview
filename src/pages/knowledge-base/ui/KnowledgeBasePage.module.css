@@ -1,0 +1,288 @@
+.page {
+  min-height: 100vh;
+  background: radial-gradient(circle at 85% 0%, var(--accent-a3), transparent 26rem), var(--gray-2);
+}
+
+.sectionLabel {
+  display: block;
+  color: var(--accent-11);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.workspace {
+  display: grid;
+  min-height: calc(100vh - 5.25rem);
+  grid-template-columns: 17rem minmax(0, 1fr);
+}
+
+.sidebar {
+  position: sticky;
+  top: 5.25rem;
+  height: calc(100vh - 5.25rem);
+  padding: 1.5rem 1rem;
+  border-right: 1px solid var(--gray-a5);
+  background: color-mix(in srgb, var(--gray-1) 75%, transparent);
+}
+
+.topicNavigation,
+.topicScroll {
+  height: 100%;
+}
+
+.navigationHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.6rem 0.8rem;
+  color: var(--gray-10);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.navigationHeading span:last-child {
+  display: grid;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--gray-a3);
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.topicList {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0 0.65rem 0 0;
+  list-style: none;
+}
+
+.topicButton {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  background: transparent;
+  color: var(--gray-11);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.topicButton:hover {
+  background: var(--gray-a3);
+  color: var(--gray-12);
+}
+
+.topicButton[data-active='true'] {
+  border-color: var(--accent-a5);
+  background: var(--accent-a3);
+  color: var(--accent-11);
+}
+
+.topicButton:focus-visible {
+  outline: 2px solid var(--accent-8);
+  outline-offset: 2px;
+}
+
+.topicIcon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 0.55rem;
+  background: var(--gray-a3);
+}
+
+.topicButton[data-active='true'] .topicIcon {
+  background: var(--accent-a4);
+}
+
+.topicCopy {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.topicTitle {
+  overflow: hidden;
+  font-size: 0.88rem;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topicCount {
+  color: var(--gray-9);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+}
+
+.main {
+  width: min(100%, 75rem);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.topicHeader {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 1.75rem;
+}
+
+.topicHeader h2 {
+  margin: 0.25rem 0 0.4rem;
+  color: var(--gray-12);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.topicHeader p {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--gray-11);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--gray-a5);
+  border-radius: 0.9rem;
+  background: var(--color-panel-solid);
+  box-shadow: 0 6px 24px rgb(23 32 51 / 4%);
+}
+
+.search {
+  width: min(28rem, 100%);
+}
+
+.resultsMeta {
+  display: flex;
+  justify-content: space-between;
+  padding: 1.2rem 0.25rem 0.65rem;
+  color: var(--gray-10);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+}
+
+.questionList {
+  display: grid;
+  gap: 0.8rem;
+}
+
+:global(.empty-state) {
+  display: flex;
+  min-height: 15rem;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  border: 1px dashed var(--gray-a6);
+  border-radius: 1rem;
+  background: var(--gray-a2);
+  color: var(--gray-10);
+  text-align: start;
+}
+
+:global(.empty-state h3) {
+  margin: 0 0 0.3rem;
+  color: var(--gray-12);
+  font-size: 1rem;
+}
+
+:global(.empty-state p) {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 800px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    padding: 0.8rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--gray-a5);
+  }
+
+  .navigationHeading {
+    display: none;
+  }
+
+  .topicList {
+    display: flex;
+    overflow-x: auto;
+    padding: 0 0 0.3rem;
+  }
+
+  .topicList li {
+    flex: 0 0 auto;
+  }
+
+  .topicButton {
+    width: auto;
+  }
+
+  .topicCount {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .main {
+    padding: 1.25rem 1rem 2.5rem;
+  }
+
+  .topicHeader,
+  .controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .topicHeader button,
+  .search {
+    width: 100%;
+  }
+
+  .controls > div:last-child {
+    align-self: stretch;
+  }
+
+  .resultsMeta {
+    gap: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topicButton {
+    transition: none;
+  }
+}

@@ -1,0 +1,84 @@
+.shell {
+  min-height: 100vh;
+  background: var(--gray-2);
+}
+
+.topBar {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: flex;
+  min-height: 5.25rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 0.9rem clamp(1rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--gray-a5);
+  background: color-mix(in srgb, var(--gray-1) 88%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.brandMark {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: var(--accent-9);
+  color: white;
+  box-shadow: 0 8px 22px var(--accent-a5);
+}
+
+.eyebrow {
+  display: block;
+  color: var(--accent-11);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.brand h1 {
+  margin: 0.1rem 0 0;
+  color: var(--gray-12);
+  font-size: 1.18rem;
+  line-height: 1.15;
+}
+
+.overallProgress {
+  display: grid;
+  width: min(22rem, 36vw);
+  gap: 0.45rem;
+}
+
+.progressCopy {
+  display: flex;
+  justify-content: space-between;
+  color: var(--gray-10);
+  font-size: 0.75rem;
+}
+
+.progressCopy strong {
+  color: var(--gray-12);
+  font-weight: 600;
+}
+
+@media (max-width: 620px) {
+  .topBar {
+    position: static;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .overallProgress {
+    width: 100%;
+  }
+}

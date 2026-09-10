@@ -1,0 +1,113 @@
+import { Button, SegmentedControl, TextField } from '@radix-ui/themes';
+import { Search, Shuffle } from 'lucide-react';
+import { useMemo, useState } from 'react';
+
+import { getQuestionStatus, topics, useProgressStore, type TopicId } from '@/entities/question';
+
+import {
+  filterQuestions,
+  getTopicProgress,
+  type CatalogTopic,
+  type QuestionFilter,
+} from '../model/knowledge-base';
+import styles from './KnowledgeBasePage.module.css';
+import { QuestionList } from './QuestionList';
+import { TopicNavigation } from './TopicNavigation';
+
+const defaultTopic: CatalogTopic = topics[0];
+const catalogTopics: readonly CatalogTopic[] = topics;
+const totalQuestions = catalogTopics.reduce((total, topic) => total + topic.questions.length, 0);
+
+export const KnowledgeBasePage = () => {
+  const [activeTopicId, setActiveTopicId] = useState<TopicId>(topics[0].id);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<QuestionFilter>('all');
+  const statuses = useProgressStore((state) => state.statuses);
+
+  const activeTopic = catalogTopics.find(({ id }) => id === activeTopicId) ?? defaultTopic;
+  const filteredQuestions = useMemo(
+    () => filterQuestions(activeTopic.questions, { query, filter, statuses }),
+    [activeTopic, filter, query, statuses],
+  );
+  const masteredTotal = catalogTopics.reduce(
+    (total, topic) => total + getTopicProgress(topic, statuses).mastered,
+    0,
+  );
+  const learningTotal = totalQuestions - masteredTotal;
+
+  const changeFilter = (nextFilter: string) => {
+    if (nextFilter === 'all' || nextFilter === 'learning' || nextFilter === 'mastered') {
+      setFilter(nextFilter);
+    }
+  };
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.workspace}>
+        <aside className={styles.sidebar}>
+          <TopicNavigation
+            activeTopicId={activeTopicId}
+            getProgress={(topic) => getTopicProgress(topic, statuses)}
+            items={catalogTopics}
+            onSelect={setActiveTopicId}
+          />
+        </aside>
+
+        <main className={styles.main}>
+          <section className={styles.topicHeader}>
+            <div>
+              <span className={styles.sectionLabel}>Тема</span>
+              <h2>{activeTopic.title}</h2>
+              <p>{activeTopic.description}</p>
+            </div>
+            <Button disabled size="3" variant="solid">
+              <Shuffle aria-hidden="true" size={17} />
+              Повторить {learningTotal}
+            </Button>
+          </section>
+
+          <section aria-label="Поиск и фильтры" className={styles.controls}>
+            <TextField.Root
+              aria-label="Поиск по вопросам"
+              className={styles.search}
+              onChange={(event) => setQuery(event.currentTarget.value)}
+              placeholder="Поиск по вопросу или ответу…"
+              size="3"
+              type="search"
+              value={query}
+            >
+              <TextField.Slot>
+                <Search aria-hidden="true" size={17} />
+              </TextField.Slot>
+            </TextField.Root>
+
+            <SegmentedControl.Root
+              aria-label="Фильтр вопросов"
+              onValueChange={changeFilter}
+              size="2"
+              value={filter}
+            >
+              <SegmentedControl.Item value="all">Все</SegmentedControl.Item>
+              <SegmentedControl.Item value="learning">Изучаю</SegmentedControl.Item>
+              <SegmentedControl.Item value="mastered">Изучено</SegmentedControl.Item>
+            </SegmentedControl.Root>
+          </section>
+
+          <div className={styles.resultsMeta}>
+            <span>{filteredQuestions.length} вопросов</span>
+            <span>
+              {
+                activeTopic.questions.filter(
+                  ({ id }) => getQuestionStatus(statuses, id) === 'mastered',
+                ).length
+              }
+              /{activeTopic.questions.length} в этой теме
+            </span>
+          </div>
+
+          <QuestionList filter={filter} query={query} questions={filteredQuestions} />
+        </main>
+      </div>
+    </div>
+  );
+};
