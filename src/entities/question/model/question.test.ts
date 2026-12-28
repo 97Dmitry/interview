@@ -9,12 +9,14 @@ const topic = defineTopic({
   questions: [
     {
       id: 'sample-one',
+      level: 'basic',
       title: 'One?',
       summary: 'First summary',
       answer: [{ kind: 'paragraph', text: 'First answer' }],
     },
     {
       id: 'sample-two',
+      level: 'advanced',
       title: 'Two?',
       summary: 'Second summary',
       answer: [{ kind: 'paragraph', text: 'Second answer' }],

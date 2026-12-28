@@ -65,5 +65,35 @@ describe('useQueryDraft', () => {
     rerender({ urlQuery: 'even' });
 
     expect(result.current[0]).toBe('event');
+    act(() => {
+      vi.advanceTimersByTime(queryCommitDelay);
+    });
+    expect(commit).toHaveBeenLastCalledWith('event');
+  });
+
+  it('cancels a pending write when history replaces the draft or the topic unmounts', () => {
+    const commit = vi.fn<(value: string) => void>();
+    const { rerender, result, unmount } = renderHook(
+      ({ urlQuery }) => useQueryDraft(urlQuery, commit),
+      {
+        initialProps: { urlQuery: 'first' },
+      },
+    );
+    act(() => {
+      result.current[1]('second');
+    });
+    rerender({ urlQuery: 'from history' });
+    act(() => {
+      vi.advanceTimersByTime(queryCommitDelay);
+    });
+    expect(result.current[0]).toBe('from history');
+    act(() => {
+      result.current[1]('pending');
+    });
+    unmount();
+    act(() => {
+      vi.advanceTimersByTime(queryCommitDelay);
+    });
+    expect(commit).not.toHaveBeenCalled();
   });
 });

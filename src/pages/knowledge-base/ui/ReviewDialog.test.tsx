@@ -23,17 +23,38 @@ describe('ReviewDialog', () => {
     );
 
     expect(screen.getByText('Вопрос 1 из 2')).toBeInTheDocument();
-    expect(screen.queryByText(/JavaScript job выполняется на call stack/)).not.toBeInTheDocument();
+    expect(screen.getByText(/queueMicrotask\(\(\) =>/)).toBeVisible();
+    expect(screen.queryByText(/Результат: A, E, C, D, B/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Показать ответ' }));
-    expect(screen.getByText(/JavaScript job выполняется на call stack/)).toBeVisible();
+    expect(screen.getByText(/Результат: A, E, C, D, B/)).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Отметить изученным' }));
 
     expect(useProgressStore.getState().statuses['javascript-event-loop']).toBe('mastered');
     expect(screen.getByText('Вопрос 2 из 2')).toBeInTheDocument();
     expect(
-      screen.queryByText('Как event loop выполняет синхронный код, microtasks и tasks?'),
+      screen.queryByText('Как event loop в браузере упорядочивает задачи и микрозадачи?'),
     ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Подвести итог сейчас' }));
+    expect(screen.getByText(/Без оценки: 1/)).toBeVisible();
+    expect(useProgressStore.getState().statuses).toEqual({ 'javascript-event-loop': 'mastered' });
+  });
+
+  it('saves only the questions explicitly left in learning when finishing early', async () => {
+    const user = userEvent.setup();
+    render(
+      <ReviewDialog
+        open
+        onOpenChange={() => undefined}
+        queue={['javascript-event-loop', 'javascript-closures']}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Показать ответ' }));
+    await user.click(screen.getByRole('button', { name: 'Оставить в изучении' }));
+    await user.click(screen.getByRole('button', { name: 'Подвести итог сейчас' }));
+    expect(useProgressStore.getState().bookmarks).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Добавить в закладки' }));
+    expect(useProgressStore.getState().bookmarks).toEqual(['javascript-event-loop']);
   });
 });

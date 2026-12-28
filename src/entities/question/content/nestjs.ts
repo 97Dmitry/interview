@@ -1,237 +1,221 @@
 import { defineTopic } from '../model/question';
+import { explain, followUp, list, snippet } from './answer';
 
 export const nestjsTopic = defineTopic({
   id: 'nestjs',
   title: 'NestJS',
-  description:
-    'Модульная архитектура NestJS, dependency injection, request lifecycle и проверяемые границы приложения.',
+  description: 'Модульная архитектура, внедрение зависимостей, обработка запросов и тестирование.',
+  resources: [
+    { label: 'Документация NestJS', url: 'https://docs.nestjs.com/' },
+    { label: 'Жизненный цикл запроса', url: 'https://docs.nestjs.com/faq/request-lifecycle' },
+  ],
   questions: [
     {
       id: 'nestjs-modules-controllers-providers',
-      title: 'Какую роль играют modules, controllers и providers в NestJS?',
+      level: 'basic',
+      title: 'За что отвечают модули, контроллеры и провайдеры в NestJS?',
       summary:
-        'Разделите композицию приложения, транспортную обработку запроса и переиспользуемую бизнес-логику.',
-      answer: [
-        {
-          kind: 'paragraph',
-          text: 'Module описывает границу композиции: какие controllers и providers принадлежат контексту, что он импортирует и что экспортирует другим modules. Controller принимает транспортный запрос и переводит его в вызов приложения. Provider инкапсулирует переиспользуемую логику или инфраструктурный адаптер и участвует в dependency injection.',
-        },
-        {
-          kind: 'list',
-          items: [
-            '`@Module()` связывает `imports`, `controllers`, `providers` и `exports`, но сам по себе не должен становиться хранилищем бизнес-логики.',
-            'Controller отвечает за route, параметры, status и форму ответа; domain decisions лучше делегировать provider-у.',
-            'Provider доступен внутри объявившего module, а для потребителей другого module его явно экспортируют и импортируют module-владельца.',
-            'Такое разделение позволяет тестировать use case без HTTP и менять transport или infrastructure без переписывания правил предметной области.',
-          ],
-        },
-      ],
+        'Как организовать создание заказа, если оно доступно и через HTTP, и из обработчика очереди?',
+      answer: explain(
+        'HTTP-контроллер извлекает параметры запроса и возвращает ответ. Обработчик очереди получает сообщение и решает, когда его подтвердить. Оба преобразуют данные в команду и вызывают один сценарий создания заказа, зарегистрированный как провайдер.',
+        'Модуль объединяет контроллеры и провайдеры, импортирует необходимые зависимости и экспортирует только доступные другим модулям операции. Внешнему обработчику достаточно получить сервис заказов; открывать ему детали хранилища не требуется.',
+        followUp(
+          'Почему нельзя просто вызвать контроллер из обработчика?',
+          'Прямой вызов метода обходит HTTP-конвейер Nest. Скрытая зависимость от его проверок приведёт к разному поведению. Правила заказа должны работать для любого входа, а проверку формата каждого транспорта выполняют на его границе.',
+        ),
+      ),
     },
     {
       id: 'nestjs-dependency-injection',
-      title: 'Как работает dependency injection и регистрация providers в NestJS?',
+      level: 'basic',
+      title: 'Как NestJS выбирает реализацию зависимости?',
       summary:
-        'Объясните constructor injection, injection tokens и варианты регистрации custom provider в module.',
-      answer: [
-        {
-          kind: 'paragraph',
-          text: 'Nest строит dependency graph из metadata module и создаёт provider по injection token. Class provider обычно внедряют через параметр constructor: тип класса одновременно служит token. Для interface или конфигурации, которых нет во время выполнения JavaScript, нужен явный string или symbol token и `@Inject(token)`.',
-        },
-        {
-          kind: 'list',
-          items: [
-            '`providers: [UsersService]` — сокращение для регистрации class token через `useClass`.',
-            '`useValue` передаёт готовое значение, `useFactory` вычисляет dependency, `useExisting` создаёт alias, а `useClass` выбирает реализацию.',
-            'Factory перечисляет свои tokens в `inject`; это делает зависимости конфигурации явными для container.',
-            'Регистрация не делает provider глобальным: module экспортирует token, а потребитель импортирует этот module.',
-            'Явные tokens особенно важны для ports: application code зависит от контракта, а composition root выбирает adapter.',
-          ],
-        },
-      ],
+        'Как передать сервису один из двух адаптеров оплаты и заменить его при тестировании?',
+      answer: explain(
+        'Контейнер находит провайдер по токену, создаёт его с зависимостями и передаёт потребителю. Класс может сам быть токеном. Интерфейс TypeScript исчезает после компиляции, поэтому для него нужен отдельный токен времени выполнения.',
+        snippet(
+          'typescript',
+          `export const PAYMENT = Symbol('PAYMENT');
+
+@Injectable()
+class Checkout {
+  constructor(@Inject(PAYMENT) private readonly payment: PaymentPort) {}
+}
+
+@Module({
+  providers: [Checkout, { provide: PAYMENT, useClass: BankAdapter }],
+  exports: [Checkout],
+})
+class CheckoutModule {}`,
+        ),
+        'В этом фрагменте `PaymentPort` — интерфейс приложения, `BankAdapter` — его реализация. В тесте для того же токена задают `useValue` с контролируемыми ответами. Для выбора по конфигурации подходит `useFactory`.',
+        followUp(
+          'Достаточно ли объявить такой же Symbol в другом файле?',
+          'Два вызова `Symbol` с одинаковым описанием дают разные значения. Экспортируйте токен из одного места и проверьте доступность его провайдера через импорты и экспорты модулей.',
+        ),
+      ),
     },
     {
       id: 'nestjs-request-lifecycle',
+      level: 'intermediate',
       title: 'В каком порядке NestJS обрабатывает HTTP-запрос?',
       summary:
-        'Назовите реальный порядок middleware, guards, interceptors, pipes, handler и exception filters.',
-      answer: [
-        {
-          kind: 'paragraph',
-          text: 'На входе запрос проходит middleware, затем guards, pre-controller часть interceptors и pipes, после чего вызывается controller handler. На успешном выходе response проходит обёртки interceptors в обратном порядке. Exception filter включается не как обычный последний шаг, а когда в его области осталось необработанное исключение.',
-        },
-        {
-          kind: 'list',
-          items: [
-            'Middleware выполняется раньше guards, поэтому утверждение «guards запускаются первыми» неверно.',
-            'Guards и pipes разрешаются в порядке global → controller → route; parameter pipes обрабатывают параметры, начиная с последнего.',
-            'Interceptors на входе идут global → controller → route, а на выходе разворачиваются route → controller → global.',
-            'Filters ищутся от route к controller и global и формируют ответ только для исключения, которое не было обработано раньше.',
-            'Точное место механизма определяет ответственность: ранняя аутентификация — guard, input conversion — pipe, обёртка выполнения — interceptor.',
-          ],
-        },
-      ],
+        'Проследите успешный запрос и ошибку валидации. Какие обработчики выполнятся в каждом случае?',
+      answer: explain(
+        'Запрос сначала проходит промежуточные обработчики (middleware) и проверки доступа (guards). Затем начинается входная часть перехватчиков (interceptors), после неё преобразования параметров (pipes), метод контроллера и вызываемые им сервисы. Результат проходит перехватчики в обратном порядке.',
+        list(
+          'При отказе guard выполнение останавливается ещё до перехватчиков и pipes. Поэтому нельзя рассчитывать на уже преобразованный идентификатор в guard.',
+          'Если pipe выбрасывает исключение, метод контроллера не вызовется. Внешний interceptor может обработать ошибку потока; необработанное исключение попадёт в подходящий фильтр.',
+          'Фильтры ищутся от конкретного маршрута к контроллеру и глобальному уровню. Обработанное исключение автоматически дальше по цепочке фильтров не передают.',
+        ),
+        followUp(
+          'Где измерить также запросы, отклонённые guard?',
+          'Измеряйте с начала обработки в middleware или на уровне HTTP-сервера и учитывайте окончание либо разрыв соединения. Перехватчик маршрута начнёт измерять слишком поздно.',
+        ),
+      ),
     },
     {
       id: 'nestjs-pipes-validation',
-      title: 'Где и зачем использовать pipes для validation и transform?',
+      level: 'basic',
+      title: 'Как валидировать и преобразовывать параметры с помощью pipes?',
       summary:
-        'Рассмотрите pipe как границу недоверенного transport input, а не как место бизнес-правил.',
-      answer: [
-        {
-          kind: 'paragraph',
-          text: 'Pipe получает значение аргумента controller до вызова handler и либо возвращает проверенное или преобразованное значение, либо отклоняет запрос. На этой границе проверяют форму, типы и допустимый transport contract; правила вроде доступного кредитного лимита остаются внутри application или domain layer.',
-        },
-        {
-          kind: 'code',
-          language: 'typescript',
-          code: '@UsePipes(new ValidationPipe({ transform: true, whitelist: true }))\nupdate(@Body() input: UpdateUserDto) {\n  return this.users.update(input);\n}',
-        },
-        {
-          kind: 'list',
-          items: [
-            'Validation должна происходить до передачи input в use case, потому что HTTP body, params и query недоверенны.',
-            '`transform` может привести plain input к ожидаемому transport type, а built-in pipes вроде `ParseIntPipe` проверяют конкретное преобразование.',
-            '`whitelist` удаляет свойства без validation-декораторов, даже если поле объявлено в DTO; `forbidNonWhitelisted: true` вместо удаления отклоняет такой input.',
-            'Pipe не должен загружать aggregate и принимать бизнес-решение: это смешивает transport validation с domain invariant.',
-          ],
-        },
-      ],
+        'Контроллер ожидает числовой идентификатор и DTO без лишних свойств. Что произойдёт с некорректным вводом?',
+      answer: explain(
+        'Параметр пути поступает строкой. `ParseIntPipe` преобразует целочисленную запись или отклонит запрос до вызова метода. Для тела используйте класс DTO с правилами проверки: одной аннотации типа TypeScript при выполнении уже нет.',
+        snippet(
+          'typescript',
+          `app.useGlobalPipes(new ValidationPipe({
+  transform: true,
+  whitelist: true,
+  forbidNonWhitelisted: true,
+}));`,
+        ),
+        '`transform` создаёт значения ожидаемого типа в поддерживаемых случаях. `whitelist` оставляет поля с декораторами валидации. Вместе с `forbidNonWhitelisted` лишние свойства приведут к ошибке, по умолчанию HTTP 400, вместо молчаливого удаления.',
+        followUp(
+          'Кто проверит наличие товара на складе?',
+          'Наличие зависит от изменяемого состояния. Проверяйте его и резервируйте товар в рамках согласованной бизнес-операции. Успешная валидация формы не защищает от конкурирующих заказов.',
+        ),
+      ),
     },
     {
       id: 'nestjs-guards-auth',
-      title: 'Как guards разделяют authentication и authorization?',
+      level: 'intermediate',
+      title: 'Как разделить аутентификацию и авторизацию в NestJS?',
       summary:
-        'Свяжите решение о допуске запроса с ExecutionContext, identity и metadata требуемой политики.',
-      answer: [
-        {
-          kind: 'paragraph',
-          text: 'Guard реализует `CanActivate` и решает, можно ли продолжать обработку текущего execution context. Authentication guard устанавливает и проверяет identity запроса, а authorization guard сопоставляет эту identity с требуемой ролью или policy, которую удобно объявить metadata на controller или handler.',
-        },
-        {
-          kind: 'list',
-          items: [
-            '`ExecutionContext` даёт доступ к handler, controller class и конкретному transport context.',
-            '`Reflector` читает metadata, например список ролей, не заставляя controller вручную вызывать policy service.',
-            'Отсутствующая или неверная identity обычно означает authentication failure, а недостаточные права — authorization failure.',
-            'Guard оркестрирует решение о доступе; сложное правило доступа лучше держать в отдельном policy provider и тестировать независимо.',
-            '`CanActivate` и `ExecutionContext` дают guard route-aware contract решения о допуске; middleware тоже может завершить response, а interceptor — не вызвать `next.handle()`.',
-          ],
-        },
-      ],
+        'Эндпоинт доступен только менеджеру конкретной организации. Где разместить проверки и как избежать пропусков?',
+      answer: explain(
+        'Сначала установите личность по проверенным учётным данным. При их отсутствии или недействительности для защищённого ресурса обычно возвращают 401. Затем guard проверяет политику маршрута для установленного пользователя. Недостаточные права обычно означают 403.',
+        'Роль менеджера в организации A сама по себе не разрешает работу с заказом организации B. Проверяйте членство для нужной организации и ограничивайте выборку объекта тем же контекстом. Применяйте защиту по умолчанию с явными исключениями для публичных маршрутов.',
+        followUp(
+          'Какие проверки добавить в интеграционный тест?',
+          'Проверьте анонимного клиента, обычного участника, менеджера другой организации и разрешённую комбинацию. Для отказов отдельно убедитесь, что сценарий изменения не выполнился.',
+        ),
+      ),
     },
     {
       id: 'nestjs-interceptors',
-      title: 'Какие задачи решают interceptors и что в них не следует помещать?',
+      level: 'intermediate',
+      title: 'Какие задачи подходят для перехватчиков NestJS?',
       summary:
-        'Используйте обёртку вокруг handler для cross-cutting behavior, сохраняя бизнес-решения в use case.',
-      answer: [
-        {
-          kind: 'paragraph',
-          text: 'Interceptor выполняет код до handler и оборачивает его результат через `next.handle()`, поэтому подходит для сквозного поведения вокруг выполнения. Он может измерить время, добавить tracing, преобразовать единообразный response или применить техническое кэширование, не меняя сам use case.',
-        },
-        {
-          kind: 'list',
-          items: [
-            'Входные interceptors выполняются в порядке привязки, а обработка результата — в обратном порядке.',
-            'Операторы Observable позволяют преобразовать success result или технически обработать error path.',
-            'Правило «можно ли отменить заказ» не является cross-cutting concern и должно жить в application/domain code.',
-            'Interceptor не должен скрывать transport contract неожиданной заменой status или shape только для части routes.',
-            'Если задача лишь переводит известную ошибку в HTTP response, exception filter обычно выражает эту ответственность яснее.',
-          ],
-        },
-      ],
+        'Как измерить длительность обработки запроса и привести ответы нескольких контроллеров к общему формату?',
+      answer: explain(
+        'Interceptor оборачивает вызов обработчика. До передачи управления зафиксируйте время. Возвращаемый `next.handle()` поток Observable позволяет преобразовать успешный результат и выполнить завершающее действие при окончании потока, ошибке или отмене подписки.',
+        'Для обычных JSON-ответов можно добавить общую оболочку с метаданными. Исключите ответы без тела, скачивание файлов и потоки событий. Проверьте совместимость, если контроллер сам пишет в объект ответа веб-сервера.',
+        followUp(
+          'Почему не измерять время сразу после next.handle()?',
+          'Вы получите время создания потока. Фактическая работа может начаться при подписке и завершиться значительно позже. Даже окончание обработчика ещё не подтверждает получение последнего байта клиентом.',
+        ),
+      ),
     },
     {
       id: 'nestjs-exception-filters',
-      title: 'Как проектировать exception filters и не потерять корректный HTTP status?',
+      level: 'intermediate',
+      title: 'Как преобразовать исключения в предсказуемые HTTP-ответы?',
       summary:
-        'Отделите отображение известных ошибок в transport response от маскировки неожиданных сбоев приложения.',
-      answer: [
-        {
-          kind: 'paragraph',
-          text: 'Exception filter превращает необработанное исключение своей области в transport response. Для известной domain ошибки полезен явный mapping на стабильные status и body. Уже корректный `HttpException` нельзя безусловно превращать в 500: filter должен сохранить его status, а неизвестную ошибку безопасно залогировать и скрыть внутренние детали.',
-        },
-        {
-          kind: 'list',
-          items: [
-            '`@Catch()` определяет классы ошибок, за которые отвечает filter; слишком широкий catch требует явной ветки для известных исключений.',
-            '`ArgumentsHost` переключает filter на HTTP, RPC или WebSocket context, поэтому response code не должен зависеть от случайного adapter API.',
-            'Route filter имеет приоритет над controller и global filter; поиск идёт наружу только пока исключение не обработано.',
-            'Parser и framework могут уже создать осмысленный 4xx; blanket mapping в 500 ломает клиентский контракт.',
-            'Response не должен раскрывать stack, SQL или secret, но correlation ID помогает связать безопасный ответ с внутренним логом.',
-          ],
-        },
-      ],
+        'Конфликт заказа и неожиданная ошибка базы сейчас возвращают одинаковый ответ. Как исправить контракт?',
+      answer: explain(
+        'Фильтр исключений сопоставляет известные ошибки с HTTP-статусом и стабильным кодом. Конфликт состояния заказа можно вернуть как 409, нарушенный формат ввода — как 400. Сохраните корректный статус уже сформированных HTTP-исключений.',
+        snippet(
+          'json',
+          `{
+  "statusCode": 409,
+  "code": "ORDER_ALREADY_SHIPPED",
+  "message": "Отправленный заказ нельзя отменить",
+  "requestId": "req-42"
+}`,
+        ),
+        'Для неожиданной ошибки верните безопасный ответ 500. Причину и стек запишите в защищённый журнал с тем же идентификатором запроса. Сведения о таблицах и конфигурации клиенту не нужны.',
+        followUp(
+          'Что делать, если передача ответа уже началась?',
+          'Заголовки и статус повторно отправлять нельзя. Зафиксируйте ошибку и завершите поток согласно его протоколу. Для длинных потоков заранее определите формат сообщения об ошибке.',
+        ),
+      ),
     },
     {
       id: 'nestjs-testing-overrides',
-      title: 'Как тестировать NestJS providers и HTTP-приложение через TestingModule?',
+      level: 'intermediate',
+      title: 'Как тестировать сервис и HTTP-маршрут через TestingModule?',
       summary:
-        'Разделите узкий unit test и e2e test, применяя overrides до compile и закрывая приложение.',
-      answer: [
-        {
-          kind: 'paragraph',
-          text: '`Test.createTestingModule(metadata)` собирает контролируемый Nest container для теста. В unit test можно зарегистрировать один provider и его зависимости, а в e2e test — импортировать application module, создать Nest application и проверить реальный HTTP boundary. Замены применяют builder-у до `compile()`.',
-        },
-        {
-          kind: 'code',
-          language: 'typescript',
-          code: 'const moduleRef = await Test.createTestingModule({ imports: [AppModule] })\n  .overrideProvider(PaymentGateway)\n  .useValue(fakeGateway)\n  .compile();',
-        },
-        {
-          kind: 'list',
-          items: [
-            '`overrideProvider()` поддерживает `useValue`, `useClass` и `useFactory`; аналогично можно заменить guard, interceptor, filter, pipe или module.',
-            'Заменяют внешний I/O или дорогую dependency, а не весь код вокруг проверяемого поведения.',
-            'E2e application требует `await app.init()` перед запросами и `await app.close()` в teardown.',
-            'Override обязан сохранять реальный contract dependency, иначе зелёный тест подтверждает поведение fake, которого нет в production.',
-          ],
-        },
-      ],
+        'Как проверить один сервис, а затем весь маршрут с реальной валидацией и заменённым внешним клиентом?',
+      answer: explain(
+        'Для проверки расчёта заказа достаточно экземпляра сервиса с подставными зависимостями. Для проверки связывания модулей соберите тестовый контейнер. Подмените только сетевой адаптер до компиляции модуля.',
+        snippet(
+          'typescript',
+          `const moduleRef = await Test.createTestingModule({
+  imports: [CheckoutModule],
+})
+  .overrideProvider(PAYMENT)
+  .useValue(fakePayment)
+  .compile();
+
+const app = moduleRef.createNestApplication();
+try {
+  configureHttp(app);
+  await app.init();
+  await checkCheckoutRoute(app);
+} finally {
+  await app.close();
+}`,
+        ),
+        '`configureHttp` здесь — общий для теста и запуска код настройки приложения, `checkCheckoutRoute` отправляет тестовые запросы. Проверьте ошибку валидации без вызова оплаты и корректный заказ с одним вызовом.',
+        followUp(
+          'Почему при тестировании валидация могла исчезнуть?',
+          'Если глобальные pipes подключены только в функции запуска, компиляция `TestingModule` её не вызывает. Вынесите настройки в общую функцию или зарегистрируйте их через модуль.',
+        ),
+      ),
     },
     {
       id: 'nestjs-provider-scopes',
-      title: 'Чем отличаются singleton, request и transient scopes?',
+      level: 'advanced',
+      title: 'Как различаются области жизни singleton, request и transient?',
       summary:
-        'Выберите жизненный цикл provider осознанно и оцените распространение и стоимость request scope.',
-      answer: [
-        {
-          kind: 'paragraph',
-          text: 'DEFAULT scope создаёт один общий instance provider и подходит для большинства stateless services. REQUEST создаёт instance на каждый запрос и распространяет этот scope вверх на зависящие controllers и providers. TRANSIENT выдаёт отдельный instance каждому consumer, но сам по себе не превращает consumer в request-scoped.',
-        },
-        {
-          kind: 'list',
-          items: [
-            'Singleton дешевле по allocation и позволяет безопасно переиспользовать connection pools и stateless adapters.',
-            'Mutable request-specific state нельзя класть в singleton: его передают аргументом или изолируют в request context.',
-            'REQUEST scope увеличивает число создаваемых objects и может расшириться по dependency graph из-за scope bubbling.',
-            'TRANSIENT полезен для независимого state на consumer, но несколько injections могут получить разные instances.',
-            'Scope выбирают по владению состоянием и измеренной стоимости, а не как автоматический способ доступа к request.',
-          ],
-        },
-      ],
+        'Какие экземпляры получат два потребителя в одном запросе и что изменится при следующем запросе?',
+      answer: explain(
+        'У провайдера с областью по умолчанию один экземпляр на регистрацию в контейнере. Если два потребителя используют эту регистрацию, они делят объект и в текущем, и в следующем запросах. Поэтому поле `currentUser` в таком объекте создаст гонку.',
+        list(
+          'Request: потребители внутри одного контекста запроса делят экземпляр, следующий запрос получает новый. Эта область распространяется вверх на зависящие от него сервисы и контроллеры.',
+          'Transient: каждому потребителю при внедрении выдаётся собственный экземпляр. Если потребитель живёт всё время работы приложения, он продолжает пользоваться тем же внедрённым экземпляром при следующих вызовах.',
+        ),
+        followUp(
+          'Как передать идентификатор запроса без пересоздания графа?',
+          'Можно передавать его параметром сценария или хранить минимальные метаданные в контексте `AsyncLocalStorage`. Измерьте стоимость и проверьте изоляцию параллельных обращений.',
+        ),
+      ),
     },
     {
       id: 'nestjs-dynamic-modules',
-      title: 'Для чего нужны dynamic modules и методы forRoot/forRootAsync?',
+      level: 'advanced',
+      title: 'Когда нужны динамические модули и методы forRoot и forRootAsync?',
       summary:
-        'Опишите configurable module как публичный composition API с явными providers, imports и exports.',
-      answer: [
-        {
-          kind: 'paragraph',
-          text: 'Dynamic module возвращает обычную module metadata, вычисленную из runtime options. Convention `forRoot()` принимает готовую конфигурацию и регистрирует её под token, а `forRootAsync()` строит options через factory или class с injected configuration providers. Это composition mechanism, а не место выполнения бизнес-логики.',
-        },
-        {
-          kind: 'list',
-          items: [
-            'Возвращаемый `DynamicModule` указывает `module` и при необходимости дополняет `imports`, `providers`, `controllers` и `exports`.',
-            'Options provider связывает runtime configuration с явным token, который внедряет внутренний service.',
-            '`forRootAsync()` нужен, когда options зависят от другого provider и не могут быть готовы при статическом import.',
-            'Module экспортирует только поддерживаемый public API; внутренние tokens и implementation providers оставляют закрытыми.',
-            'Глобальный configurable module уменьшает wiring, но создаёт неявную связанность, поэтому global registration должна быть обоснована.',
-          ],
-        },
-      ],
+        'Библиотеке нужен адрес сервиса из асинхронного источника конфигурации. Как подключить её в нескольких приложениях?',
+      answer: explain(
+        'Динамический модуль возвращает описание модуля, его провайдеров, импортов и экспортов, зависящее от параметров подключения. `forRoot` и `forRootAsync` — соглашения об именах. Само имя метода не делает провайдер глобальным или единственным.',
+        'Если адрес известен сразу, передайте значение настройки. Для асинхронной конфигурации зарегистрируйте фабрику с зависимостью от сервиса настроек через `inject`. Пока её обещание не выполнено, зависимый клиент не будет готов. Проверьте адрес до начала обслуживания запросов.',
+        followUp(
+          'Как использовать два разных клиента в одном приложении?',
+          'Задайте различимые токены, явно экспортируйте нужные экземпляры и проверьте выбор каждого клиента тестом. Скройте внутренние настройки и предусмотрите закрытие соединений при остановке.',
+        ),
+      ),
     },
   ],
 });

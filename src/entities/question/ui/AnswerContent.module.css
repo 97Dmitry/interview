@@ -1,8 +1,36 @@
 .answer {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   color: var(--color-ink);
   line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.inlineCode {
+  padding: 0.07em 0.28em;
+  border-radius: 0.25em;
+  background: var(--gray-a3);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.88em;
+}
+
+.followUp {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--accent-a5);
+  border-radius: var(--radius-3);
+  background: var(--accent-a2);
+}
+
+.followUp summary {
+  color: var(--accent-11);
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.followUp p {
+  max-width: 80ch;
+  margin: 0.65rem 0 0;
 }
 
 .block,
@@ -36,13 +64,34 @@
 }
 
 .codeBlock figcaption {
-  padding: 0.45rem 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.2rem 0.65rem 0.2rem 0.85rem;
   border-bottom: 1px solid rgb(255 255 255 / 10%);
   color: var(--color-code-meta);
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.copy {
+  padding: 0.35rem 0.4rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: transparent;
+  color: var(--color-code-ink);
+  font:
+    500 0.78rem 'IBM Plex Sans Variable',
+    sans-serif;
+  cursor: pointer;
+}
+
+.copy:focus-visible,
+.copy:hover {
+  background: rgb(255 255 255 / 10%);
 }
 
 .codeBlock pre {
@@ -66,18 +115,4 @@
 .note[data-tone='warning'] {
   border-inline-start-color: var(--amber-9);
   background: var(--amber-a3);
-}
-
-.visualization {
-  width: 100%;
-}
-
-.loading {
-  display: grid;
-  min-height: 10rem;
-  place-items: center;
-  border: 1px dashed color-mix(in srgb, var(--color-visualization) 55%, transparent);
-  border-radius: var(--radius-3);
-  background: color-mix(in srgb, var(--color-visualization) 6%, var(--color-surface));
-  color: var(--gray-11);
 }

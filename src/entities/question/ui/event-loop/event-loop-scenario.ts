@@ -12,11 +12,35 @@ export type EventLoopStep = Readonly<{
   activeAreas: readonly EventLoopArea[];
 }>;
 
+export type AreaState = Readonly<{
+  id: EventLoopArea;
+  label: string;
+  items: readonly string[];
+  active: boolean;
+}>;
+
+export const getAreaStates = (step: EventLoopStep): readonly AreaState[] => {
+  const area = (id: EventLoopArea, label: string, items: readonly string[]): AreaState => ({
+    id,
+    label,
+    items,
+    active: step.activeAreas.includes(id),
+  });
+  return [
+    area('call-stack', 'Стек вызовов', step.callStack),
+    area('web-apis', 'Среда браузера', step.webApis),
+    area('microtasks', 'Очередь микрозадач', step.microtasks),
+    area('tasks', 'Очередь задач', step.tasks),
+    area('output', 'Консоль', step.output),
+  ];
+};
+
 export const eventLoopSteps = [
   {
     id: 'script-start',
     title: 'Запуск скрипта',
-    explanation: 'Global script становится текущей task и помещается в call stack.',
+    explanation:
+      'Браузер начинает выполнять скрипт в рамках текущей задачи. В стеке вызовов появляется контекст скрипта.',
     callStack: ['global script'],
     webApis: [],
     microtasks: [],
@@ -27,7 +51,8 @@ export const eventLoopSteps = [
   {
     id: 'log-a',
     title: 'Синхронный вывод A',
-    explanation: 'Первый console.log выполняется сразу в рамках текущего script job.',
+    explanation:
+      'Первый console.log выполняется сразу. В консоли появляется A, и управление возвращается скрипту.',
     callStack: ["console.log('A')", 'global script'],
     webApis: [],
     microtasks: [],
@@ -39,19 +64,19 @@ export const eventLoopSteps = [
     id: 'schedule-timer',
     title: 'Регистрация таймера',
     explanation:
-      'Host регистрирует таймер. Нулевая задержка — минимальное ожидание до готовности callback, а не гарантия немедленного запуска; готовый callback B ждёт в task queue.',
+      'Браузер регистрирует таймер. Когда задержка истечёт, обработчик B попадёт в очередь задач. Даже при нулевой задержке он не прервёт скрипт.',
     callStack: ['global script'],
     webApis: ['setTimeout(…, 0)'],
     microtasks: [],
-    tasks: ['timer callback → B'],
+    tasks: [],
     output: ['A'],
-    activeAreas: ['web-apis', 'tasks'],
+    activeAreas: ['web-apis'],
   },
   {
     id: 'schedule-promise',
-    title: 'Promise ставит microtask',
+    title: 'Обработчик Promise попадает в очередь',
     explanation:
-      'Reaction завершённого Promise попадает в microtask queue и будет обработана раньше следующей task.',
+      'Promise уже выполнен, поэтому обработчик C сразу становится микрозадачей. Считаем, что к этому моменту таймер тоже готов. Даже если он будет готов позже, порядок вывода останется тем же.',
     callStack: ['global script'],
     webApis: [],
     microtasks: ['Promise reaction → C'],
@@ -63,7 +88,7 @@ export const eventLoopSteps = [
     id: 'schedule-microtask',
     title: 'Добавление queueMicrotask',
     explanation:
-      'Callback D добавляется после Promise reaction C: внутри одной microtask queue сохраняется порядок постановки.',
+      'В той же очереди появляется микрозадача D. Она встала за C, поэтому выполнится второй.',
     callStack: ['global script'],
     webApis: [],
     microtasks: ['Promise reaction → C', 'queueMicrotask → D'],
@@ -75,7 +100,7 @@ export const eventLoopSteps = [
     id: 'log-e',
     title: 'Синхронный вывод E',
     explanation:
-      'Script печатает E и заканчивается. Только после освобождения call stack начинается microtask checkpoint.',
+      'Скрипт печатает E и заканчивается. Стек вызовов опустел, теперь браузер может обработать накопившиеся микрозадачи.',
     callStack: [],
     webApis: [],
     microtasks: ['Promise reaction → C', 'queueMicrotask → D'],
@@ -85,9 +110,9 @@ export const eventLoopSteps = [
   },
   {
     id: 'run-promise',
-    title: 'Выполнение microtask C',
+    title: 'Выполнение микрозадачи C',
     explanation:
-      'Event loop берёт первую microtask. Она печатает C, а checkpoint продолжается до опустошения очереди.',
+      'Первой из очереди извлекается микрозадача C. В очереди осталась D, поэтому к таймеру переходить ещё рано.',
     callStack: ['Promise reaction → C'],
     webApis: [],
     microtasks: ['queueMicrotask → D'],
@@ -97,9 +122,9 @@ export const eventLoopSteps = [
   },
   {
     id: 'run-microtask',
-    title: 'Выполнение microtask D',
+    title: 'Выполнение микрозадачи D',
     explanation:
-      'Вторая microtask печатает D. Task с таймером всё ещё не может начаться, пока checkpoint не завершён.',
+      'Вторая микрозадача печатает D. Если бы она добавила новые микрозадачи, браузер выполнил бы и их до следующей задачи.',
     callStack: ['queueMicrotask → D'],
     webApis: [],
     microtasks: [],
@@ -109,9 +134,9 @@ export const eventLoopSteps = [
   },
   {
     id: 'run-timer',
-    title: 'Выполнение timer task B',
+    title: 'Запуск обработчика таймера B',
     explanation:
-      'Microtask queue пуста, поэтому event loop выбирает следующую task. Callback таймера печатает B последним.',
+      'Очередь микрозадач пуста. В примере следующая готовая задача — обработчик таймера. Он печатает B последним.',
     callStack: ['timer callback → B'],
     webApis: [],
     microtasks: [],

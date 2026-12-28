@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { useProgressStore } from '@/entities/question';
+import { questionIds, useProgressStore } from '@/entities/question';
 
 import { useThemeStore } from './model/theme';
 import { routeTree } from './routes';
@@ -38,7 +38,7 @@ describe('App', () => {
       useProgressStore.getState().setStatus('javascript-event-loop', 'mastered');
     });
 
-    expect(screen.getByText('1 из 50 изучено')).toBeInTheDocument();
+    expect(screen.getByText(`1 из ${questionIds.size} изучено`)).toBeInTheDocument();
   });
 });
 

@@ -41,6 +41,38 @@ describe('progress store', () => {
     const store = createProgressStore(localStorage);
 
     expect(store.getState().statuses).toEqual({ 'javascript-event-loop': 'mastered' });
+    expect(store.getState().bookmarks).toEqual([]);
+  });
+
+  it('keeps bookmarks independent of status and saves a whole batch without duplicates', () => {
+    const store = createProgressStore(localStorage);
+    store.getState().setBookmarked(['go-slice-capacity'], true);
+    store.getState().setBookmarked(['go-slice-capacity', 'javascript-event-loop'], true);
+    store.getState().setStatus('go-slice-capacity', 'mastered');
+    const restored = createProgressStore(localStorage);
+    expect(restored.getState().bookmarks).toEqual(['go-slice-capacity', 'javascript-event-loop']);
+    restored.getState().setBookmarked(['go-slice-capacity'], false);
+    expect(restored.getState().statuses).toEqual({ 'go-slice-capacity': 'mastered' });
+    expect(createProgressStore(localStorage).getState().bookmarks).toEqual([
+      'javascript-event-loop',
+    ]);
+    restored.getState().clearProgress();
+    expect(createProgressStore(localStorage).getState().bookmarks).toEqual([]);
+  });
+
+  it('discards obsolete or broken bookmarks while keeping valid statuses', () => {
+    const statuses = { 'javascript-event-loop': 'mastered' };
+    const restore = (bookmarks: unknown) => {
+      localStorage.setItem(
+        progressStorageKey,
+        JSON.stringify({ version: 1, state: { statuses, bookmarks } }),
+      );
+      return createProgressStore(localStorage).getState();
+    };
+    expect(restore(['obsolete', 'go-slice-capacity', 'go-slice-capacity']).bookmarks).toEqual([
+      'go-slice-capacity',
+    ]);
+    expect(restore({ invalid: true })).toMatchObject({ statuses, bookmarks: [] });
   });
 
   it('falls back to an empty map for malformed data', () => {

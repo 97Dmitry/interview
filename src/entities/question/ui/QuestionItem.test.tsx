@@ -6,6 +6,7 @@ import { QuestionItem } from './QuestionItem';
 
 const question = {
   id: 'example-question',
+  level: 'basic',
   title: 'Что проверяет этот вопрос?',
   summary: 'Краткий контекст вопроса.',
   answer: [{ kind: 'paragraph', text: 'Полный ответ.' }],

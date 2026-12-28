@@ -1,5 +1,5 @@
 import { Button, Dialog } from '@radix-ui/themes';
-import { Check, RotateCcw, X } from 'lucide-react';
+import { Check, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 
 import {
@@ -10,7 +10,9 @@ import {
   type QuestionStatus,
 } from '@/entities/question';
 
+import { SaveForLater } from './Bookmarks';
 import styles from './KnowledgeBasePage.module.css';
+import { SessionQuestion } from './SessionQuestion';
 
 type ReviewDialogProps = Readonly<{
   open: boolean;
@@ -18,106 +20,126 @@ type ReviewDialogProps = Readonly<{
   onOpenChange: (open: boolean) => void;
 }>;
 
-export const ReviewDialog = ({ open, queue, onOpenChange }: ReviewDialogProps) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answerVisible, setAnswerVisible] = useState(false);
+export const ReviewDialog = ({ open, queue, onOpenChange }: ReviewDialogProps) => (
+  <Dialog.Root onOpenChange={onOpenChange} open={open}>
+    <Dialog.Content className={styles.reviewDialog} maxWidth="50rem">
+      <ReviewPanel onClose={() => onOpenChange(false)} queue={queue} />
+    </Dialog.Content>
+  </Dialog.Root>
+);
+
+type ReviewPanelProps = Readonly<{
+  queue: readonly QuestionId[];
+  onClose: () => void;
+}>;
+
+const ReviewPanel = ({ queue, onClose }: ReviewPanelProps) => {
+  const [retry, setRetry] = useState<readonly QuestionId[] | null>(null);
+  const [ratings, setRatings] = useState<readonly QuestionStatus[]>([]);
+  const [revealed, setRevealed] = useState(false);
+  const [finished, setFinished] = useState(false);
   const setStatus = useProgressStore((state) => state.setStatus);
-  const currentQuestionId = queue[currentIndex];
-  const currentQuestion =
-    currentQuestionId === undefined ? undefined : getQuestionById(currentQuestionId);
-  const isComplete = currentIndex >= queue.length;
+  const items = retry ?? queue;
+  const index = ratings.length;
+  const id = items[index];
+  const question = id === undefined ? undefined : getQuestionById(id);
 
-  const completeQuestion = (status: QuestionStatus) => {
-    if (currentQuestionId === undefined) {
-      return;
-    }
-
-    setStatus(currentQuestionId, status);
-    setAnswerVisible(false);
-    setCurrentIndex((index) => index + 1);
+  const rate = (status: QuestionStatus) => {
+    if (id === undefined) return;
+    setStatus(id, status);
+    setRatings([...ratings, status]);
+    setRevealed(false);
   };
 
-  return (
-    <Dialog.Root onOpenChange={onOpenChange} open={open}>
-      <Dialog.Content className={styles.reviewDialog} maxWidth="50rem">
-        {isComplete ? (
-          <div className={styles.reviewComplete}>
-            <span aria-hidden="true" className={styles.completeIcon}>
-              <Check size={28} strokeWidth={1.8} />
-            </span>
-            <Dialog.Title>Сессия завершена</Dialog.Title>
-            <Dialog.Description>
-              Очередь пройдена. Изменённые статусы уже сохранены на этом устройстве.
-            </Dialog.Description>
-            <Button onClick={() => onOpenChange(false)} size="3">
-              Закрыть
-            </Button>
-          </div>
-        ) : currentQuestion === undefined ? (
-          <div className={styles.reviewComplete}>
-            <Dialog.Title>Вопрос недоступен</Dialog.Title>
-            <Dialog.Description>
-              Каталог изменился после запуска сессии. Закройте окно и начните повторение заново.
-            </Dialog.Description>
-            <Button onClick={() => onOpenChange(false)}>Закрыть</Button>
-          </div>
-        ) : (
+  if (finished || index >= items.length) {
+    const missed = items.filter((_, i) => ratings[i] === 'learning');
+    return (
+      <div className={styles.reviewComplete}>
+        <span aria-hidden="true" className={styles.completeIcon}>
+          <Check size={28} />
+        </span>
+        <Dialog.Title>Сессия завершена</Dialog.Title>
+        <Dialog.Description>
+          По вашей оценке, изучено {index - missed.length} из {index}. На повторение:{' '}
+          {missed.length}.{index < items.length && ` Без оценки: ${items.length - index}.`}
+        </Dialog.Description>
+        {missed.length > 0 && (
           <>
-            <div className={styles.reviewTopline}>
-              <span className={styles.reviewStep}>
-                Вопрос {currentIndex + 1} из {queue.length}
-              </span>
-              <Button
-                aria-label="Закрыть повторение"
-                color="gray"
-                onClick={() => onOpenChange(false)}
-                size="2"
-                variant="ghost"
-              >
-                <X aria-hidden="true" size={18} />
-              </Button>
-            </div>
-
-            <Dialog.Title className={styles.reviewTitle}>{currentQuestion.title}</Dialog.Title>
-            <Dialog.Description className={styles.reviewSummary}>
-              {currentQuestion.summary}
-            </Dialog.Description>
-
-            {answerVisible ? (
-              <div className={styles.reviewAnswer}>
-                <AnswerContent blocks={currentQuestion.answer} />
-              </div>
-            ) : (
-              <button
-                className={styles.revealAnswer}
-                onClick={() => setAnswerVisible(true)}
-                type="button"
-              >
-                <span>Показать ответ</span>
-                <span aria-hidden="true">→</span>
-              </button>
-            )}
-
-            {answerVisible && (
-              <div className={styles.reviewActions}>
-                <Button
-                  color="gray"
-                  onClick={() => completeQuestion('learning')}
-                  size="3"
-                  variant="soft"
-                >
-                  <RotateCcw aria-hidden="true" size={17} />
-                  Оставить в изучении
-                </Button>
-                <Button onClick={() => completeQuestion('mastered')} size="3">
-                  <Check aria-hidden="true" size={17} />
-                  Отметить изученным
-                </Button>
-              </div>
-            )}
+            <ul className={styles.missed}>
+              {missed.map((questionId) => (
+                <li key={questionId}>{getQuestionById(questionId)?.title}</li>
+              ))}
+            </ul>
+            <Button
+              onClick={() => {
+                setRetry(missed);
+                setRatings([]);
+                setFinished(false);
+                setRevealed(false);
+              }}
+              size="3"
+            >
+              <RotateCcw aria-hidden="true" size={17} /> Повторить сложные · {missed.length}
+            </Button>
+            <SaveForLater ids={missed} />
           </>
         )}
-      </Dialog.Content>
-    </Dialog.Root>
+        <Button onClick={onClose} size="3" variant={missed.length ? 'soft' : 'solid'}>
+          Закрыть
+        </Button>
+      </div>
+    );
+  }
+
+  if (!question) {
+    return (
+      <div className={styles.reviewComplete}>
+        <Dialog.Title>Вопрос недоступен</Dialog.Title>
+        <Dialog.Description>Закройте окно и начните повторение заново.</Dialog.Description>
+        <Button onClick={onClose}>Закрыть</Button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <SessionQuestion
+        onClose={onClose}
+        position={index + 1}
+        question={question}
+        total={items.length}
+      />
+      {revealed ? (
+        <>
+          <div className={styles.reviewAnswer} key={question.id}>
+            <h3>Разбор</h3>
+            <AnswerContent blocks={question.answer} />
+          </div>
+          <p className={styles.reviewTip}>
+            Сверьте основной вывод, объяснение и граничный случай. Сможете воспроизвести их без
+            подсказок?
+          </p>
+          <div className={styles.reviewActions}>
+            <Button color="gray" onClick={() => rate('learning')} size="3" variant="soft">
+              <RotateCcw aria-hidden="true" size={17} />
+              Оставить в изучении
+            </Button>
+            <Button onClick={() => rate('mastered')} size="3">
+              <Check aria-hidden="true" size={17} /> Отметить изученным
+            </Button>
+          </div>
+        </>
+      ) : (
+        <button className={styles.revealAnswer} onClick={() => setRevealed(true)} type="button">
+          <span>Показать ответ</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      )}
+      {index > 0 && (
+        <button className={styles.textAction} onClick={() => setFinished(true)} type="button">
+          Подвести итог сейчас
+        </button>
+      )}
+    </>
   );
 };

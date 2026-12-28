@@ -1,0 +1,30 @@
+.bookmark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-3);
+  background: transparent;
+  color: var(--gray-11);
+  cursor: pointer;
+}
+
+.bookmark:hover,
+.bookmark[aria-pressed='true'] {
+  background: var(--accent-a3);
+  color: var(--accent-11);
+}
+
+.group {
+  display: grid;
+  justify-items: center;
+  font-size: 0.875rem;
+  color: var(--gray-11);
+}
+
+.group span:not(:empty) {
+  margin-top: 0.65rem;
+}
