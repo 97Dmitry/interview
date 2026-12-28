@@ -95,10 +95,13 @@ describe('KnowledgeBasePage', () => {
     const router = await renderKnowledgeBasePage('/go?question=go-slice-capacity');
     const trigger = screen.getByRole('button', { name: 'Проверить себя' });
     await user.click(trigger);
-    await user.click(await screen.findByRole('radio', { name: '2 и 9' }));
-    await user.click(screen.getByRole('button', { name: 'Проверить ответ' }));
-    expect(screen.getByText('Верно')).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Вернуться к вопросу' }));
+    // The first open loads the quiz module. Keep retries inside the dialog,
+    // away from the status radios on every lesson behind it.
+    const dialog = within(screen.getByRole('dialog'));
+    await user.click(await dialog.findByRole('radio', { name: '2 и 9' }, { timeout: 3000 }));
+    await user.click(dialog.getByRole('button', { name: 'Проверить ответ' }));
+    expect(dialog.getByText('Верно')).toBeVisible();
+    await user.click(dialog.getByRole('button', { name: 'Вернуться к вопросу' }));
     await waitFor(() => expect(trigger).toHaveFocus());
     expect(router.state.location.search.question).toBe('go-slice-capacity');
     expect(useProgressStore.getState().statuses).toEqual({});

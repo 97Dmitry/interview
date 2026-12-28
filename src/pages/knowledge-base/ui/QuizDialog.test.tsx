@@ -24,7 +24,9 @@ describe('quiz', () => {
     useProgressStore.getState().setStatus('go-slice-capacity', 'mastered');
     render(<QuizDialog plan={undefined} selection={selection} />);
     await user.click(button('Тест с проверкой'));
-    expect(await screen.findByText(/В сессии: 1 вопрос без повторов/)).toBeVisible();
+    expect(
+      await screen.findByText(/В сессии: 1 вопрос без повторов/, {}, { timeout: 3000 }),
+    ).toBeVisible();
     expect(screen.queryByRole('combobox', { name: 'Время на вопрос' })).not.toBeInTheDocument();
     await user.click(button('Начать тест'));
     expect(screen.getAllByRole('radio')).toHaveLength(3);
@@ -65,7 +67,7 @@ describe('quiz', () => {
     const user = userEvent.setup();
     render(<QuizDialog plan={undefined} selection={[]} />);
     await user.click(button('Тест с проверкой'));
-    expect(await screen.findByText(/Нет заданий с проверкой/)).toBeVisible();
+    expect(await screen.findByText(/Нет заданий с проверкой/, {}, { timeout: 3000 })).toBeVisible();
     expect(button('Начать тест')).toBeDisabled();
     await user.selectOptions(screen.getByRole('combobox', { name: 'Набор вопросов' }), 'catalog');
     expect(button('Начать тест')).toBeEnabled();
