@@ -52,7 +52,16 @@ const topicRoute = createRoute({
 
 export const routeTree = rootRoute.addChildren([indexRoute, topicRoute]);
 
-export const router = createRouter({ routeTree });
+export const getRouterOptions = (basepath: string) =>
+  ({
+    basepath,
+    routeTree,
+    // Project sites serve each topic from its own directory. Link directly to
+    // that URL so a refresh never needs the host to redirect the query string.
+    trailingSlash: basepath === '/' ? 'never' : 'always',
+  }) as const;
+
+export const router = createRouter(getRouterOptions(import.meta.env.BASE_URL));
 
 declare module '@tanstack/react-router' {
   interface Register {

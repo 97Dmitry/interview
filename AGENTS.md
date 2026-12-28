@@ -8,7 +8,7 @@
 - Every search-param write goes through `navigate` with `replace: true` and `resetScroll: false`. Without `replace` the history fills with one entry per keystroke; without `resetScroll` the router pulls the page back to the top on every write.
 - The search query reaches the URL through `useQueryDraft`, which debounces the write. Its state guard is load-bearing: an external URL change overwrites the draft, the hook's own pending write does not.
 - `?question=` names the question opened last. Opening a card is local to that card, so several answers can stay open at once and the param is not a full mirror of the accordion state. A question that does not belong to the active topic is ignored, not redirected.
-- Path routing needs an SPA fallback on a static host. The project currently targets `npm run dev`, which already serves `index.html` for every path.
+- GitHub Pages uses the repository subpath (`PAGES_BASE_PATH` → Vite `base` → router `basepath`). Keep route definitions relative to the app. The build emits one `<topicId>/index.html` per catalog topic and a separate `404.html`; verify deep links on a static host without an SPA fallback when changing routing.
 - Write UI and learning content in Russian. Keep code identifiers in English.
 - Keep topic/question slugs stable: they identify deep links, local progress, bookmarks and quiz items. Each lesson needs a level, a worked answer with a `follow-up` block and a distinct graded exercise in `pages/knowledge-base/model/quiz`. New `AnswerBlock` variants must be handled in both rendering and search.
 - Keep role-specific live coding subsets in `study-plans.ts`. Interview stages must draw from those subsets. Freeze the queue on start so changing a status cannot remove the next question.
