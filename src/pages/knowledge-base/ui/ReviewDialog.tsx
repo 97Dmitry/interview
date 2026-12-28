@@ -10,6 +10,7 @@ import {
   type QuestionStatus,
 } from '@/entities/question';
 
+import type { InterviewStage } from '../model/interview-scenario';
 import { SaveForLater } from './Bookmarks';
 import styles from './KnowledgeBasePage.module.css';
 import { SessionQuestion } from './SessionQuestion';
@@ -30,10 +31,13 @@ export const ReviewDialog = ({ open, queue, onOpenChange }: ReviewDialogProps) =
 
 type ReviewPanelProps = Readonly<{
   queue: readonly QuestionId[];
+  answers?: readonly string[];
+  stages?: readonly InterviewStage[] | undefined;
   onClose: () => void;
+  onComplete?: () => void;
 }>;
 
-const ReviewPanel = ({ queue, onClose }: ReviewPanelProps) => {
+export const ReviewPanel = ({ queue, answers, stages, onClose, onComplete }: ReviewPanelProps) => {
   const [retry, setRetry] = useState<readonly QuestionId[] | null>(null);
   const [ratings, setRatings] = useState<readonly QuestionStatus[]>([]);
   const [revealed, setRevealed] = useState(false);
@@ -43,12 +47,16 @@ const ReviewPanel = ({ queue, onClose }: ReviewPanelProps) => {
   const index = ratings.length;
   const id = items[index];
   const question = id === undefined ? undefined : getQuestionById(id);
+  const comparing = answers !== undefined && !retry;
+  const stage = comparing ? stages?.[index] : undefined;
+  const answerVisible = comparing || revealed;
 
   const rate = (status: QuestionStatus) => {
     if (id === undefined) return;
     setStatus(id, status);
     setRatings([...ratings, status]);
     setRevealed(false);
+    if (comparing && index + 1 === items.length) onComplete?.();
   };
 
   if (finished || index >= items.length) {
@@ -107,22 +115,29 @@ const ReviewPanel = ({ queue, onClose }: ReviewPanelProps) => {
         onClose={onClose}
         position={index + 1}
         question={question}
+        stage={stage?.label}
         total={items.length}
       />
-      {revealed ? (
+      {comparing && (
+        <div className={styles.comparison}>
+          <strong>Ваш ответ</strong>
+          <p>{answers[index] || 'Ответ не записан'}</p>
+        </div>
+      )}
+      {answerVisible ? (
         <>
           <div className={styles.reviewAnswer} key={question.id}>
             <h3>Разбор</h3>
             <AnswerContent blocks={question.answer} />
           </div>
           <p className={styles.reviewTip}>
-            Сверьте основной вывод, объяснение и граничный случай. Сможете воспроизвести их без
-            подсказок?
+            {stage?.criteria ??
+              'Сверьте основной вывод, объяснение и граничный случай. Сможете воспроизвести их без подсказок?'}
           </p>
           <div className={styles.reviewActions}>
             <Button color="gray" onClick={() => rate('learning')} size="3" variant="soft">
               <RotateCcw aria-hidden="true" size={17} />
-              Оставить в изучении
+              {comparing ? 'Нужно повторить' : 'Оставить в изучении'}
             </Button>
             <Button onClick={() => rate('mastered')} size="3">
               <Check aria-hidden="true" size={17} /> Отметить изученным
@@ -136,7 +151,14 @@ const ReviewPanel = ({ queue, onClose }: ReviewPanelProps) => {
         </button>
       )}
       {index > 0 && (
-        <button className={styles.textAction} onClick={() => setFinished(true)} type="button">
+        <button
+          className={styles.textAction}
+          onClick={() => {
+            setFinished(true);
+            if (comparing) onComplete?.();
+          }}
+          type="button"
+        >
           Подвести итог сейчас
         </button>
       )}

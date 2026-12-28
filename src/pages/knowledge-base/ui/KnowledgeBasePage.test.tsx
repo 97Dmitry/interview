@@ -80,6 +80,9 @@ describe('KnowledgeBasePage', () => {
     expect(router.state.location.search).toEqual({ scope: 'saved' });
     expect(screen.getByText('2 вопроса')).toBeVisible();
     expect(screen.getByRole('link', { name: /Как event loop/ })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Пробное интервью' }));
+    expect(screen.getByText(/В сессии: 2 вопроса без повторов/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Отмена' }));
     await user.click(screen.getByRole('button', { name: /^Закладка: Как event loop/ }));
     expect(screen.getByRole('button', { name: 'Повторить 1' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: /^Закладка:/ }));
@@ -99,6 +102,22 @@ describe('KnowledgeBasePage', () => {
 
     expect(screen.getByText('Все вопросы изучены')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('restores the keyboard position after a dialog even when the last review button disappears', async () => {
+    const user = userEvent.setup();
+    await renderKnowledgeBasePage('/go?q=base%5B%3A2%5D');
+    const trigger = screen.getByRole('button', { name: 'Пробное интервью' });
+    await user.click(trigger);
+    await user.click(await screen.findByRole('button', { name: 'Отмена' }));
+    await waitFor(() => expect(trigger).toHaveFocus());
+
+    await user.click(screen.getByRole('button', { name: 'Повторить 1' }));
+    await user.click(screen.getByRole('button', { name: 'Показать ответ' }));
+    await user.click(screen.getByRole('button', { name: 'Отметить изученным' }));
+    await user.click(screen.getByRole('button', { name: 'Закрыть' }));
+    expect(screen.queryByRole('button', { name: 'Повторить 1' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Пробное интервью' })).toHaveFocus();
   });
 });
 
@@ -236,11 +255,17 @@ describe('URL state', () => {
     expect(screen.getAllByRole('article').length).toBeGreaterThan(plannedCount);
   });
 
-  it('uses the search selection for review, even inside a plan', async () => {
+  it('uses the search selection for both practice modes, even inside a plan', async () => {
     const user = userEvent.setup();
     await renderKnowledgeBasePage('/go?track=go&q=base%5B%3A2%5D');
     await user.click(screen.getByRole('button', { name: 'Повторить 1' }));
     expect(screen.getByText('Вопрос 1 из 1')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Закрыть сессию' }));
+    await user.click(screen.getByRole('button', { name: 'Пробное интервью' }));
+    expect(screen.getByRole('combobox', { name: 'Набор вопросов' })).toHaveValue('selection');
+    expect(screen.getByText(/В сессии: 1 вопрос/)).toBeVisible();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Формат интервью' }), 'scenario');
+    expect(screen.getByRole('combobox', { name: 'Профиль собеседования' })).toHaveValue('go');
   });
 
   it('shows a linked exercise even when the plan excludes its language', async () => {

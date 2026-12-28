@@ -1,5 +1,5 @@
 import { Button } from '@radix-ui/themes';
-import { Check, Shuffle } from 'lucide-react';
+import { Check, MessagesSquare, Shuffle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { useProgressStore, type QuestionId } from '@/entities/question';
@@ -12,6 +12,7 @@ import {
 } from '../model/knowledge-base';
 import { createReviewQueue } from '../model/review-session';
 import type { StudyPlan } from '../model/study-plans';
+import { InterviewDialog } from './InterviewDialog';
 import styles from './KnowledgeBasePage.module.css';
 import { ReviewDialog } from './ReviewDialog';
 
@@ -21,11 +22,12 @@ type PracticeProps = Readonly<{
   preferSelection: boolean;
 }>;
 
-type Session = readonly QuestionId[];
+type Session = 'interview' | readonly QuestionId[];
 
 export const PracticeActions = ({ plan, selection, preferSelection }: PracticeProps) => {
   const [session, setSession] = useState<Session | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const interview = useRef<HTMLButtonElement>(null);
   const statuses = useProgressStore((state) => state.statuses);
   const topics = preferSelection ? selection : (plan?.topics ?? catalog);
   const learning =
@@ -42,7 +44,9 @@ export const PracticeActions = ({ plan, selection, preferSelection }: PracticePr
   };
   useEffect(() => {
     if (session !== null || !trigger.current) return;
-    trigger.current.focus({ preventScroll: true });
+    // Finishing the last review can remove its own launch button.
+    const button = trigger.current.isConnected ? trigger.current : interview.current;
+    button?.focus({ preventScroll: true });
     trigger.current = null;
   }, [session]);
   const startReview = (button: HTMLButtonElement) => {
@@ -53,6 +57,10 @@ export const PracticeActions = ({ plan, selection, preferSelection }: PracticePr
 
   return (
     <div className={styles.practiceActions}>
+      <Button onClick={(event) => start(event.currentTarget, 'interview')} ref={interview} size="3">
+        <MessagesSquare aria-hidden="true" size={18} />
+        Пробное интервью
+      </Button>
       {learning === 0 && !preferSelection && (
         <span className={styles.allMastered}>
           <Check aria-hidden="true" size={17} />
@@ -71,14 +79,23 @@ export const PracticeActions = ({ plan, selection, preferSelection }: PracticePr
         </Button>
       )}
 
-      {session && (
-        <ReviewDialog
-          onOpenChange={(open) => {
-            if (!open) setSession(null);
-          }}
-          open
-          queue={session}
+      {session === 'interview' ? (
+        <InterviewDialog
+          onClose={() => setSession(null)}
+          plan={plan}
+          preferSelection={preferSelection}
+          selection={selection}
         />
+      ) : (
+        session && (
+          <ReviewDialog
+            onOpenChange={(open) => {
+              if (!open) setSession(null);
+            }}
+            open
+            queue={session}
+          />
+        )
       )}
     </div>
   );
