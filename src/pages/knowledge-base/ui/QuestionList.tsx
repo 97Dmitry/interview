@@ -5,6 +5,7 @@ import type { CatalogQuestion, QuestionFilter } from '../model/knowledge-base';
 import { BookmarkButton } from './Bookmarks';
 import styles from './KnowledgeBasePage.module.css';
 import { QuestionStatusControl } from './QuestionStatusControl';
+import { QuizDialog } from './QuizDialog';
 
 type QuestionListProps = Readonly<{
   questions: readonly CatalogQuestion[];
@@ -32,6 +33,7 @@ export const QuestionList = ({
     <div className={styles.questionList} data-filter={filter}>
       {questions.map((question, index) => (
         <QuestionItem
+          answerAction={<QuizDialog lessonId={question.id} />}
           highlighted={question.id === openQuestionId}
           index={index + 1}
           key={question.id}

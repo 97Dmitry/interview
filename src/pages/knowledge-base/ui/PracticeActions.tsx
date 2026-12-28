@@ -14,6 +14,7 @@ import { createReviewQueue } from '../model/review-session';
 import type { StudyPlan } from '../model/study-plans';
 import { InterviewDialog } from './InterviewDialog';
 import styles from './KnowledgeBasePage.module.css';
+import { QuizDialog } from './QuizDialog';
 import { ReviewDialog } from './ReviewDialog';
 
 type PracticeProps = Readonly<{
@@ -61,6 +62,7 @@ export const PracticeActions = ({ plan, selection, preferSelection }: PracticePr
         <MessagesSquare aria-hidden="true" size={18} />
         Пробное интервью
       </Button>
+      <QuizDialog plan={plan} preferSelection={preferSelection} selection={selection} />
       {learning === 0 && !preferSelection && (
         <span className={styles.allMastered}>
           <Check aria-hidden="true" size={17} />

@@ -90,6 +90,20 @@ describe('KnowledgeBasePage', () => {
     expect(useProgressStore.getState().bookmarks).toEqual([]);
   });
 
+  it('opens the exercise for the expanded lesson and returns to it without changing progress', async () => {
+    const user = userEvent.setup();
+    const router = await renderKnowledgeBasePage('/go?question=go-slice-capacity');
+    const trigger = screen.getByRole('button', { name: 'Проверить себя' });
+    await user.click(trigger);
+    await user.click(await screen.findByRole('radio', { name: '2 и 9' }));
+    await user.click(screen.getByRole('button', { name: 'Проверить ответ' }));
+    expect(screen.getByText('Верно')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Вернуться к вопросу' }));
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(router.state.location.search.question).toBe('go-slice-capacity');
+    expect(useProgressStore.getState().statuses).toEqual({});
+  });
+
   it('does not open an empty review when every question is mastered', async () => {
     const statuses: ProgressState['statuses'] = {};
 
@@ -107,10 +121,12 @@ describe('KnowledgeBasePage', () => {
   it('restores the keyboard position after a dialog even when the last review button disappears', async () => {
     const user = userEvent.setup();
     await renderKnowledgeBasePage('/go?q=base%5B%3A2%5D');
-    const trigger = screen.getByRole('button', { name: 'Пробное интервью' });
-    await user.click(trigger);
-    await user.click(await screen.findByRole('button', { name: 'Отмена' }));
-    await waitFor(() => expect(trigger).toHaveFocus());
+    for (const label of ['Пробное интервью', 'Тест с проверкой']) {
+      const trigger = screen.getByRole('button', { name: label });
+      await user.click(trigger);
+      await user.click(await screen.findByRole('button', { name: 'Отмена' }));
+      await waitFor(() => expect(trigger).toHaveFocus());
+    }
 
     await user.click(screen.getByRole('button', { name: 'Повторить 1' }));
     await user.click(screen.getByRole('button', { name: 'Показать ответ' }));

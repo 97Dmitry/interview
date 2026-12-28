@@ -19,6 +19,11 @@ export default defineConfig({
               maxSize: 300_000,
             },
             {
+              name: 'exercises',
+              test: /[\\/]knowledge-base[\\/]model[\\/]quiz[\\/](?!quiz\.ts$)/,
+              maxSize: 300_000,
+            },
+            {
               name: 'react',
               test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
             },
