@@ -9,12 +9,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { useProgressStore } from '@/entities/question';
 
-import { routeTree } from './routes';
+import { getRouterOptions } from './routes';
 
-const renderAt = async (initialUrl: string): Promise<AnyRouter> => {
+const renderAt = async (initialUrl: string, basepath = '/'): Promise<AnyRouter> => {
   const router = createRouter({
+    ...getRouterOptions(basepath),
     history: createMemoryHistory({ initialEntries: [initialUrl] }),
-    routeTree,
   });
 
   render(<RouterProvider router={router} />);
@@ -47,5 +47,40 @@ describe('routes', () => {
 
     expect(screen.getByText('Тема не найдена')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Темы' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the root redirect and topic links under the public project path', async () => {
+    const router = await renderAt('/interview/', '/interview/');
+
+    expect(router.history.location.pathname).toBe('/interview/backend/');
+    expect(screen.getByRole('link', { name: /^JavaScript/ })).toHaveAttribute(
+      'href',
+      '/interview/javascript/',
+    );
+  });
+
+  it('restores a question and its plan from a static topic directory', async () => {
+    const router = await renderAt(
+      '/interview/go/?track=go&question=go-slice-capacity',
+      '/interview/',
+    );
+
+    expect(router.state.location.search).toEqual({ track: 'go', question: 'go-slice-capacity' });
+    expect(
+      document.querySelector('#question-go-slice-capacity [aria-expanded="true"]'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Live coding/ })).toHaveAttribute(
+      'href',
+      '/interview/live-coding/?track=go',
+    );
+  });
+
+  it('keeps the recovery link on the public project site', async () => {
+    await renderAt('/interview/unknown-topic/', '/interview/');
+
+    expect(screen.getByRole('link', { name: 'Открыть первую тему' })).toHaveAttribute(
+      'href',
+      '/interview/backend/',
+    );
   });
 });
