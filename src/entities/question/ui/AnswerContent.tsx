@@ -1,43 +1,81 @@
-import { lazy, Suspense, type ReactNode } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
-
-import { ErrorFallback } from '@/shared/ui';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { assertNever } from '../model/question';
 import type { AnswerBlock, CodeLanguage } from '../model/question';
 import styles from './AnswerContent.module.css';
-
-const EventLoopVisualization = lazy(() =>
-  import('./event-loop/EventLoopVisualization').then(({ EventLoopVisualization }) => ({
-    default: EventLoopVisualization,
-  })),
-);
+import { EventLoopVisualization } from './event-loop/EventLoopVisualization';
+import { Trace } from './Trace';
 
 const languageLabels: Record<CodeLanguage, string> = {
   javascript: 'JavaScript',
   typescript: 'TypeScript',
+  go: 'Go',
+  rust: 'Rust',
+  csharp: 'C#',
+  python: 'Python',
+  java: 'Java',
+  html: 'HTML',
+  css: 'CSS',
   sql: 'SQL',
   json: 'JSON',
   http: 'HTTP',
-  text: 'Text',
+  text: 'Пример',
+};
+
+const inlineCode = (text: string): ReactNode =>
+  text.split(/(`[^`\n]+`)/u).map((part, index) =>
+    part.startsWith('`') && part.endsWith('`') && part.length > 2 ? (
+      <code className={styles.inlineCode} key={index}>
+        {part.slice(1, -1)}
+      </code>
+    ) : (
+      part
+    ),
+  );
+
+const CopyCode = ({ code }: Readonly<{ code: string }>) => {
+  const [feedback, setFeedback] = useState('');
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(''), 2500);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setFeedback('Скопировано');
+    } catch {
+      setFeedback('Скопируйте вручную');
+    }
+  };
+
+  return (
+    <button aria-live="polite" className={styles.copy} onClick={() => void copy()} type="button">
+      {feedback || 'Копировать'}
+    </button>
+  );
 };
 
 const renderBlock = (block: AnswerBlock): ReactNode => {
   switch (block.kind) {
     case 'paragraph':
-      return <p className={styles.paragraph}>{block.text}</p>;
+      return <p className={styles.paragraph}>{inlineCode(block.text)}</p>;
     case 'list':
       return (
         <ul className={styles.list}>
           {block.items.map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item}>{inlineCode(item)}</li>
           ))}
         </ul>
       );
     case 'code':
       return (
         <figure className={styles.codeBlock}>
-          <figcaption>{languageLabels[block.language]}</figcaption>
+          <figcaption>
+            {languageLabels[block.language]}
+            <CopyCode code={block.code} />
+          </figcaption>
           <pre>
             <code>{block.code}</code>
           </pre>
@@ -46,17 +84,22 @@ const renderBlock = (block: AnswerBlock): ReactNode => {
     case 'note':
       return (
         <aside className={styles.note} data-tone={block.tone} role="note">
-          {block.text}
+          {inlineCode(block.text)}
         </aside>
       );
+    case 'follow-up':
+      return (
+        <details className={styles.followUp}>
+          <summary>Уточнение: {inlineCode(block.question)}</summary>
+          <p>{inlineCode(block.answer)}</p>
+        </details>
+      );
+    case 'trace':
+      return <Trace block={block} />;
     case 'visualization':
       return (
-        <div className={styles.visualization} data-visualization={block.visualization}>
-          <ErrorBoundary FallbackComponent={ErrorFallback}>
-            <Suspense fallback={<div className={styles.loading}>Схема загружается…</div>}>
-              <EventLoopVisualization />
-            </Suspense>
-          </ErrorBoundary>
+        <div data-visualization={block.visualization}>
+          <EventLoopVisualization />
         </div>
       );
     default:

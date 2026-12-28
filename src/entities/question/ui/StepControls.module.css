@@ -1,0 +1,38 @@
+.controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1rem;
+  border-top: 1px solid var(--gray-a5);
+  container-type: inline-size;
+}
+
+.controls button {
+  white-space: nowrap;
+}
+
+.controls button:first-child {
+  justify-self: start;
+}
+
+.controls button:last-child {
+  justify-self: end;
+}
+
+@container (width < 28rem) {
+  .controls button:nth-child(2) span {
+    display: none;
+  }
+}
+
+@container (width < 21rem) {
+  .controls button span {
+    display: none;
+  }
+
+  .controls button {
+    min-width: 2.65rem;
+    min-height: 2.65rem;
+  }
+}

@@ -17,10 +17,12 @@ type QuestionStatuses = Partial<Record<QuestionId, QuestionStatus>>;
 
 type PersistedProgressState = Readonly<{
   statuses: QuestionStatuses;
+  bookmarks: readonly QuestionId[];
 }>;
 
 export type ProgressState = PersistedProgressState & {
   setStatus: (questionId: QuestionId, status: QuestionStatus) => void;
+  setBookmarked: (ids: readonly QuestionId[], bookmarked: boolean) => void;
   clearProgress: () => void;
 };
 
@@ -40,7 +42,10 @@ const parseStoredProgress = (value: unknown) => {
   }
 
   return {
-    state: { statuses: sanitizeStatuses(result.data.state.statuses) },
+    state: {
+      statuses: sanitizeStatuses(result.data.state.statuses),
+      bookmarks: [...new Set(result.data.state.bookmarks.filter(isQuestionId))],
+    },
     version: result.data.version,
   };
 };
@@ -50,6 +55,7 @@ export const createProgressStore = (backend: ProgressStorageBackend) =>
     persist<ProgressState, [], [], PersistedProgressState>(
       (set) => ({
         statuses: {},
+        bookmarks: [],
         setStatus: (questionId, status) => {
           set(({ statuses }) => {
             const nextStatuses = { ...statuses };
@@ -63,15 +69,25 @@ export const createProgressStore = (backend: ProgressStorageBackend) =>
             return { statuses: nextStatuses };
           });
         },
+        setBookmarked: (ids, bookmarked) => {
+          set(({ bookmarks }) => {
+            const next = new Set(bookmarks);
+            for (const id of ids) {
+              if (bookmarked) next.add(id);
+              else next.delete(id);
+            }
+            return { bookmarks: [...next] };
+          });
+        },
         clearProgress: () => {
-          set({ statuses: {} });
+          set({ statuses: {}, bookmarks: [] });
         },
       }),
       {
         name: progressStorageKey,
         version: progressStorageVersion,
-        storage: createValidatedStorage(backend, parseStoredProgress),
-        partialize: ({ statuses }) => ({ statuses }),
+        storage: createValidatedStorage<PersistedProgressState>(backend, parseStoredProgress),
+        partialize: ({ statuses, bookmarks }) => ({ statuses, bookmarks }),
       },
     ),
   );

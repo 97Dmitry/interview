@@ -2,12 +2,13 @@ import { QuestionItem, type QuestionId } from '@/entities/question';
 import { EmptyState } from '@/shared/ui';
 
 import type { CatalogQuestion, QuestionFilter } from '../model/knowledge-base';
+import { BookmarkButton } from './Bookmarks';
 import styles from './KnowledgeBasePage.module.css';
 import { QuestionStatusControl } from './QuestionStatusControl';
+import { QuizDialog } from './QuizDialog';
 
 type QuestionListProps = Readonly<{
   questions: readonly CatalogQuestion[];
-  query: string;
   filter: QuestionFilter;
   openQuestionId: string | undefined;
   onOpenQuestionChange: (questionId: QuestionId, open: boolean) => void;
@@ -15,17 +16,14 @@ type QuestionListProps = Readonly<{
 
 export const QuestionList = ({
   questions,
-  query,
   filter,
   openQuestionId,
   onOpenQuestionChange,
 }: QuestionListProps) => {
   if (questions.length === 0) {
-    const activeConstraint = query.trim().length > 0 ? 'поисковый запрос' : 'фильтр статуса';
-
     return (
       <EmptyState
-        description={`Измените ${activeConstraint} или выберите другую тему.`}
+        description="Измените запрос, уровень или статус вопроса."
         title="Ничего не найдено"
       />
     );
@@ -35,13 +33,18 @@ export const QuestionList = ({
     <div className={styles.questionList} data-filter={filter}>
       {questions.map((question, index) => (
         <QuestionItem
-          defaultOpen={question.id === openQuestionId}
+          answerAction={<QuizDialog lessonId={question.id} />}
           highlighted={question.id === openQuestionId}
           index={index + 1}
           key={question.id}
           onOpenChange={(open) => onOpenQuestionChange(question.id, open)}
           question={question}
-          statusControl={<QuestionStatusControl compact questionId={question.id} />}
+          statusControl={
+            <>
+              <QuestionStatusControl compact questionId={question.id} />
+              <BookmarkButton id={question.id} />
+            </>
+          }
         />
       ))}
     </div>

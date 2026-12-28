@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export const queryCommitDelay = 300;
 
@@ -18,9 +18,19 @@ export const useQueryDraft = (
   const [draft, setDraft] = useState(urlQuery);
   const [syncedQuery, setSyncedQuery] = useState(urlQuery);
   const [committedQuery, setCommittedQuery] = useState(urlQuery);
-  const commitTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [pending, setPending] = useState<{ value: string; commit: (value: string) => void } | null>(
+    null,
+  );
 
-  useEffect(() => () => clearTimeout(commitTimer.current), []);
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => {
+      setCommittedQuery(pending.value);
+      setPending(null);
+      pending.commit(pending.value);
+    }, queryCommitDelay);
+    return () => clearTimeout(timer);
+  }, [pending]);
 
   if (urlQuery !== syncedQuery) {
     setSyncedQuery(urlQuery);
@@ -28,17 +38,13 @@ export const useQueryDraft = (
     if (urlQuery !== committedQuery) {
       setCommittedQuery(urlQuery);
       setDraft(urlQuery);
+      setPending(null);
     }
   }
 
   const changeDraft = (value: string) => {
     setDraft(value);
-    clearTimeout(commitTimer.current);
-
-    commitTimer.current = setTimeout(() => {
-      setCommittedQuery(value);
-      commit(value);
-    }, queryCommitDelay);
+    setPending({ value, commit });
   };
 
   return [draft, changeDraft];

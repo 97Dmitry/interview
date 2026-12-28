@@ -43,7 +43,7 @@ export const App = () => {
 
   return (
     <Theme
-      accentColor="blue"
+      accentColor="indigo"
       appearance={appearance}
       grayColor="slate"
       panelBackground="solid"

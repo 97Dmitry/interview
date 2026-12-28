@@ -3,15 +3,16 @@
 - Use stable TypeScript 7 with the strict options in `tsconfig.app.json`; do not introduce `any`, `@ts-ignore`, or `@typescript/native-preview`.
 - Follow current Feature-Sliced Design 2.1. Imports go down `app -> pages -> features -> entities -> shared`; consumers use slice `index.ts` files.
 - Keep the app client-only. Do not add a backend, auth, CMS, or cross-device synchronization without an approved design change.
-- The URL owns the screen state: the topic is the path (`/$topicId`), the open question, the search query and the status filter are search params (`question`, `q`, `filter`). Routes are declared in code in `src/app/routes.tsx`; file-based routing and route codegen are deliberately not used.
+- The URL owns the catalog state: the topic is the path (`/$topicId`); `question`, `q`, `filter`, `level`, `scope` and `track` are search params. Routes are declared in code in `src/app/routes.tsx`; file-based routing and route codegen are deliberately not used.
 - Search params are validated by the Zod schema exported from `@/pages/knowledge-base`. Every field ends in `.catch(undefined)` so a broken URL degrades to defaults instead of an error boundary, and `undefined` doubles as "remove this param", which keeps a default-state URL clean.
 - Every search-param write goes through `navigate` with `replace: true` and `resetScroll: false`. Without `replace` the history fills with one entry per keystroke; without `resetScroll` the router pulls the page back to the top on every write.
 - The search query reaches the URL through `useQueryDraft`, which debounces the write. Its state guard is load-bearing: an external URL change overwrites the draft, the hook's own pending write does not.
 - `?question=` names the question opened last. Opening a card is local to that card, so several answers can stay open at once and the param is not a full mirror of the accordion state. A question that does not belong to the active topic is ignored, not redirected.
 - Path routing needs an SPA fallback on a static host. The project currently targets `npm run dev`, which already serves `index.html` for every path.
 - Write UI and learning content in Russian. Keep code identifiers in English.
-- Every topic contains exactly five questions. Answer content uses the closed `AnswerBlock` union.
-- Question status is only `learning | mastered`; missing persisted state means `learning`.
+- Keep topic/question slugs stable: they identify deep links, local progress, bookmarks and quiz items. Each lesson needs a level, a worked answer with a `follow-up` block and a distinct graded exercise in `pages/knowledge-base/model/quiz`. New `AnswerBlock` variants must be handled in both rendering and search.
+- Keep role-specific live coding subsets in `study-plans.ts`. Interview stages must draw from those subsets. Freeze the queue on start so changing a status cannot remove the next question.
+- Question status is only `learning | mastered`; missing persisted state means `learning`. Bookmarks are independent. Only explicit self-ratings change progress; never write interview drafts or quiz attempts to storage or the URL.
 - Treat browser storage as `unknown` and validate it with Zod before hydration. Persisted stores wrap their backend with `createValidatedStorage` from `@/shared/lib/storage`.
 - The pre-paint theme script in `index.html` duplicates the storage key, shape and system fallback of `src/app/model/theme.ts`. Changing one means changing the other, otherwise the first paint uses the wrong appearance.
 - React Flow stamps its color mode as a `light` / `dark` class on the flow root, and Radix Themes declares its whole color scale under those same class names. Anything rendered inside a React Flow canvas therefore needs its Radix tokens re-inherited; see `EventLoopVisualization.module.css`.
@@ -19,4 +20,5 @@
 - Dark appearance stops short of white on purpose: reading colours target roughly 12:1, not the 15:1 that near-white produces, because near-white on a dark ground haloes. Use `--color-ink` and the `--color-code-*` tokens instead of Radix `--gray-12` or literal near-whites.
 - Dark surfaces lift by lightness, not by shadow. A raised surface is lighter than the one under it, which inverts the light-mode relationship between adjacent Radix gray steps.
 - Diagram edges name the node side they leave from and arrive at. Without explicit handles React Flow forces every edge through one left-to-right pair and the return paths loop around their own nodes.
+- Keep quiz content behind the lazy `QuizPanel` import. When changing Vite chunk grouping, smoke-test a production build: separating lesson factories from their initializers previously created an entry-chunk cycle invisible to dev and Vitest.
 - Use Oxlint and Oxfmt, not ESLint or Prettier. Run `npm run check` before claiming completion.

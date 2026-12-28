@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
+import { questionLevels } from '@/entities/question';
+
 import { questionFilters } from './knowledge-base';
+import { studyPlans } from './study-plans';
 
 /**
  * The topic route path. The route itself is declared in the app layer, but the
@@ -18,6 +21,12 @@ export const knowledgeBaseSearchSchema = z.object({
   question: z.string().optional().catch(undefined),
   q: z.string().optional().catch(undefined),
   filter: z.enum(questionFilters).optional().catch(undefined),
+  level: z.enum(questionLevels).optional().catch(undefined),
+  scope: z.enum(['all', 'saved']).optional().catch(undefined),
+  track: z
+    .enum(studyPlans.map(({ id }) => id))
+    .optional()
+    .catch(undefined),
 });
 
 export type KnowledgeBaseSearch = z.infer<typeof knowledgeBaseSearchSchema>;

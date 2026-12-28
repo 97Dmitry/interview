@@ -8,10 +8,10 @@
   text-rendering: optimizeLegibility;
   --color-ink: #172033;
   --color-canvas: #f6f7fb;
-  --color-surface: #ffffff;
+  --color-reading-surface: #ffffff;
   --color-primary: #3157d5;
-  --color-learning: #c47a12;
-  --color-mastered: #138a5b;
+  --color-learning: #975b08;
+  --color-mastered: #0d7750;
   --color-visualization: #6e56cf;
   --color-line: #dce1eb;
   --color-shadow: rgb(23 32 51 / 8%);
@@ -37,7 +37,7 @@
   background: #111725;
   --color-ink: #ccd3e0;
   --color-canvas: #111725;
-  --color-surface: #192131;
+  --color-reading-surface: #192131;
   --color-primary: #7c9cff;
   --color-learning: #f0ae51;
   --color-mastered: #44c58a;
@@ -53,8 +53,12 @@
   box-sizing: border-box;
 }
 
+.radix-themes {
+  --default-font-family: 'IBM Plex Sans Variable', sans-serif;
+  --cursor-button: pointer;
+}
+
 body {
-  min-width: 320px;
   min-height: 100vh;
   margin: 0;
   background: var(--color-canvas);

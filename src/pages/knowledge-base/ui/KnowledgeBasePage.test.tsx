@@ -1,8 +1,14 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { questionIds, useProgressStore, type ProgressState } from '@/entities/question';
+import {
+  getQuestionElementId,
+  questionIds,
+  topics,
+  useProgressStore,
+  type ProgressState,
+} from '@/entities/question';
 
 import { renderKnowledgeBasePage } from './test-router';
 
@@ -27,15 +33,15 @@ describe('KnowledgeBasePage', () => {
     await renderKnowledgeBasePage();
 
     const topicNavigation = screen.getByRole('navigation', { name: 'Темы' });
-    expect(within(topicNavigation).getAllByRole('link')).toHaveLength(10);
-    expect(screen.getAllByRole('article')).toHaveLength(5);
+    expect(within(topicNavigation).getAllByRole('link')).toHaveLength(topics.length);
+    expect(screen.getAllByRole('article')).toHaveLength(topics[0].questions.length);
 
     await user.click(within(topicNavigation).getByRole('link', { name: /JavaScript/ }));
     await user.type(screen.getByRole('searchbox', { name: 'Поиск по вопросам' }), 'event loop');
 
     expect(screen.getAllByRole('article')).toHaveLength(1);
     expect(
-      screen.getByText('Как event loop выполняет синхронный код, microtasks и tasks?'),
+      screen.getByText('Как event loop в браузере упорядочивает задачи и микрозадачи?'),
     ).toBeInTheDocument();
 
     const filterControl = screen.getByRole('radiogroup', { name: 'Фильтр вопросов' });
@@ -55,10 +61,47 @@ describe('KnowledgeBasePage', () => {
     const user = userEvent.setup();
     await renderKnowledgeBasePage();
 
-    await user.click(screen.getByRole('button', { name: 'Повторить 50' }));
+    await user.click(screen.getByRole('button', { name: `Повторить ${questionIds.size}` }));
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('Вопрос 1 из 50')).toBeInTheDocument();
+    expect(screen.getByText(`Вопрос 1 из ${questionIds.size}`)).toBeInTheDocument();
+  });
+
+  it('collects questions from different topics and lets the user practice or remove bookmarks', async () => {
+    const user = userEvent.setup();
+    useProgressStore.getState().setBookmarked(['go-slice-capacity'], true);
+    const router = await renderKnowledgeBasePage('/javascript');
+    const bookmark = screen.getByRole('button', { name: /^Закладка: Как event loop/ });
+    expect(bookmark).toHaveAttribute('aria-pressed', 'false');
+    await user.click(bookmark);
+    expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+    expect(useProgressStore.getState().statuses).toEqual({});
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Область поиска' }), 'saved');
+    expect(router.state.location.search).toEqual({ scope: 'saved' });
+    expect(screen.getByText('2 вопроса')).toBeVisible();
+    expect(screen.getByRole('link', { name: /Как event loop/ })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Пробное интервью' }));
+    expect(screen.getByText(/В сессии: 2 вопроса без повторов/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Отмена' }));
+    await user.click(screen.getByRole('button', { name: /^Закладка: Как event loop/ }));
+    expect(screen.getByRole('button', { name: 'Повторить 1' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /^Закладка:/ }));
+    expect(screen.getByText('В закладках пока пусто')).toBeVisible();
+    expect(useProgressStore.getState().bookmarks).toEqual([]);
+  });
+
+  it('opens the exercise for the expanded lesson and returns to it without changing progress', async () => {
+    const user = userEvent.setup();
+    const router = await renderKnowledgeBasePage('/go?question=go-slice-capacity');
+    const trigger = screen.getByRole('button', { name: 'Проверить себя' });
+    await user.click(trigger);
+    await user.click(await screen.findByRole('radio', { name: '2 и 9' }));
+    await user.click(screen.getByRole('button', { name: 'Проверить ответ' }));
+    expect(screen.getByText('Верно')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Вернуться к вопросу' }));
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(router.state.location.search.question).toBe('go-slice-capacity');
+    expect(useProgressStore.getState().statuses).toEqual({});
   });
 
   it('does not open an empty review when every question is mastered', async () => {
@@ -73,6 +116,24 @@ describe('KnowledgeBasePage', () => {
 
     expect(screen.getByText('Все вопросы изучены')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('restores the keyboard position after a dialog even when the last review button disappears', async () => {
+    const user = userEvent.setup();
+    await renderKnowledgeBasePage('/go?q=base%5B%3A2%5D');
+    for (const label of ['Пробное интервью', 'Тест с проверкой']) {
+      const trigger = screen.getByRole('button', { name: label });
+      await user.click(trigger);
+      await user.click(await screen.findByRole('button', { name: 'Отмена' }));
+      await waitFor(() => expect(trigger).toHaveFocus());
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Повторить 1' }));
+    await user.click(screen.getByRole('button', { name: 'Показать ответ' }));
+    await user.click(screen.getByRole('button', { name: 'Отметить изученным' }));
+    await user.click(screen.getByRole('button', { name: 'Закрыть' }));
+    expect(screen.queryByRole('button', { name: 'Повторить 1' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Пробное интервью' })).toHaveFocus();
   });
 });
 
@@ -142,11 +203,92 @@ describe('URL state', () => {
     }
   });
 
+  it('opens a new deep link on the current route and preserves the previous answer', async () => {
+    const router = await renderKnowledgeBasePage('/javascript?question=javascript-closures');
+    expect(answerTriggerAt(0)).toHaveAttribute('aria-expanded', 'false');
+    expect(answerTriggerAt(1)).toHaveAttribute('aria-expanded', 'true');
+    await act(async () => {
+      await router.navigate({
+        to: '/$topicId',
+        params: { topicId: 'javascript' },
+        search: { question: 'javascript-event-loop' },
+        replace: true,
+        resetScroll: false,
+      });
+    });
+    expect(answerTriggerAt(0)).toHaveAttribute('aria-expanded', 'true');
+    expect(answerTriggerAt(1)).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('falls back to defaults when the URL carries an unusable filter', async () => {
     await renderKnowledgeBasePage('/javascript?filter=whatever');
 
     const filterControl = screen.getByRole('radiogroup', { name: 'Фильтр вопросов' });
     expect(within(filterControl).getByRole('radio', { name: 'Все' })).toBeChecked();
-    expect(screen.getAllByRole('article')).toHaveLength(5);
+    const javascript = topics.find(({ id }) => id === 'javascript');
+    expect(screen.getAllByRole('article').map((card) => card.id)).toEqual(
+      javascript?.questions.map(({ id }) => getQuestionElementId(id)),
+    );
+  });
+
+  it('preserves typed input across a scope switch, links to an answer and clears incompatible plan filters', async () => {
+    const user = userEvent.setup();
+    const router = await renderKnowledgeBasePage('/javascript?track=frontend');
+    await user.type(screen.getByRole('searchbox'), 'Golang base');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Область поиска' }), 'all');
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Уровень сложности' }),
+      'intermediate',
+    );
+    expect(router.state.location.search).toMatchObject({
+      q: 'Golang base',
+      scope: 'all',
+      level: 'intermediate',
+    });
+    await user.click(screen.getByRole('link', { name: /Когда append перезапишет/ }));
+    expect(router.state.location.pathname).toBe('/go');
+    expect(router.state.location.search).toEqual({ question: 'go-slice-capacity' });
+    expect(screen.getByRole('button', { name: /Показать ответ: Когда append/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  it('navigates through a language plan, keeps only relevant exercises and restores the full topic', async () => {
+    const user = userEvent.setup();
+    const router = await renderKnowledgeBasePage('/backend?q=api');
+    const picker = screen.getByRole('combobox', { name: 'План подготовки' });
+    await user.selectOptions(picker, 'go');
+    expect(router.state.location.pathname).toBe('/go');
+    expect(router.state.location.search).toEqual({ track: 'go' });
+    const nav = screen.getByRole('navigation', { name: 'Темы' });
+    await user.click(within(nav).getByRole('link', { name: /Live coding/ }));
+    expect(router.state.location.pathname).toBe('/live-coding');
+    const plannedCount = screen.getAllByRole('article').length;
+    expect(plannedCount).toBeGreaterThan(0);
+    await user.selectOptions(picker, '');
+    expect(router.state.location.search.track).toBeUndefined();
+    expect(screen.getAllByRole('article').length).toBeGreaterThan(plannedCount);
+  });
+
+  it('uses the search selection for both practice modes, even inside a plan', async () => {
+    const user = userEvent.setup();
+    await renderKnowledgeBasePage('/go?track=go&q=base%5B%3A2%5D');
+    await user.click(screen.getByRole('button', { name: 'Повторить 1' }));
+    expect(screen.getByText('Вопрос 1 из 1')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Закрыть сессию' }));
+    await user.click(screen.getByRole('button', { name: 'Пробное интервью' }));
+    expect(screen.getByRole('combobox', { name: 'Набор вопросов' })).toHaveValue('selection');
+    expect(screen.getByText(/В сессии: 1 вопрос/)).toBeVisible();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Формат интервью' }), 'scenario');
+    expect(screen.getByRole('combobox', { name: 'Профиль собеседования' })).toHaveValue('go');
+  });
+
+  it('shows a linked exercise even when the plan excludes its language', async () => {
+    await renderKnowledgeBasePage('/live-coding?track=rust&question=coding-pair');
+    expect(screen.getByRole('combobox', { name: 'План подготовки' })).toHaveValue('');
+    expect(
+      screen.getByRole('button', { name: /Показать ответ: Найдите два разных индекса/ }),
+    ).toHaveAttribute('aria-expanded', 'true');
   });
 });
